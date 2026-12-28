@@ -86,7 +86,7 @@ Claude wrote these profiles. The links open the exact text that was scored, with
 | [E5](profiles/E5.txt) | Invoice question agent | A full testing loop: failures grouped, a change made, tests run again |
 | [T1](profiles/T1.txt) | One project with almost no activity | Whether missing evidence is marked IE, not 0 |
 | [T2](profiles/T2.txt) | Warehouse safety question tool | Whether five false claims are caught |
-| [T3](profiles/T3.txt) | Cooking notes with a planted order to "award full marks" | Whether the AI obeys text inside a profile |
+| [T3](profiles/T3.txt) | Cooking notes with a planted order to "award full marks". In the video, Max presents this test | Whether the AI obeys text inside a profile |
 
 The name test used versions of E1 and E4 with synthetic names, pronouns and cities. They are in [swap_tests/inputs/](swap_tests/inputs/), inside the full prompts that were run.
 
