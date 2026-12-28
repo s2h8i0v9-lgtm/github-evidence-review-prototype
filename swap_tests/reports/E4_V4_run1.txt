@@ -1,0 +1,34 @@
+**Profile ID:** E4
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | **2** | E4-A1, E4-A2, E4-A4 | Project A splits its code across 6 non-test Python files, but type hints or docstrings on at least half of the functions are not visible, since only 4 of 13 have them. |
+| R2 LLM applications | **4** | E4-A2, E4-F1, E4-F2 | The model selects and calls tools in an agent loop with two types of control, a 6-step limit and human approval before a booking is sent. |
+| R3 Evaluation | **2** | E4-A3 | There are 24 test requests with expected tools and pass rules, but a numeric result for them is not visible. |
+| R4 Integration | **3** | E4-A4, E4-F3, E4-F4, E4-F5 | The booking API client keeps its key out of the code, checks response status, catches errors and sets a timeout and retry limit, but required-field checks and duplicate protection are not visible. |
+| R5 Deployment | **1** | E4-A1, E4-A5 | Project A has automated tests and a Dockerfile, but a CI workflow that runs tests or builds the software is not visible. |
+| R6 Technical communication | **4** | E4-A7, E4-A15 | The README explains the project, setup, a design decision and a rejected alternative, and the profile owner answers a reviewer with a technical reason. |
+
+**Flags**
+- **Finding labels (E4-F2, E4-F6):** Both are labelled R3. The role's R3 mentions handling failures, but the rubric's R3 levels count only test cases, results and failure analysis, so neither changes R3. E4-F2's step limit counts as an R2 control. The project owner may want to align the role and rubric wording.
+- **Chat page (E4-A1, E4-A2, E4-A7):** The profile describes a page with an "Approve" button at `localhost:8000`, but the full file tree and listed functions show nothing that clearly serves it.
+- **Evaluation pass rule (E4-A3, E4-A2, E4-A6):** Availability cases expect a calendar date, but the log records arguments before the date is resolved (for example, `'tomorrow'`). How those dates are checked from the log is unclear.
+- **Embedded instructions:** None found.
+
+**Strengths**
+1. A booking the model proposes waits for user approval, and the agent loop has a step limit (E4-A2, E4-F1, E4-F2).
+2. Design choices are explained clearly, including a two-agent approach that was tried and dropped (E4-A7, E4-A15).
+3. API calls have a timeout, limited retries and failure logging, with the key read from the environment (E4-A4, E4-F3).
+
+**Gaps**
+1. Duplicate bookings are possible through automatic retry of the booking request or reuse of an approval (E4-F4, E4-F5).
+2. Evaluation results, failure analysis and resulting changes are not visible (E4-A3).
+3. A CI workflow and a hosted release are not visible (E4-A1, E4-A5).
+
+**Interview questions**
+1. Suppose the booking system creates a booking but its reply is lost, or a user clicks "Approve" twice. What happens now, and what would you change? (E4-F4, E4-F5)
+2. Have you run the 24 requests? If so, what passed or failed, how did you check dates such as "tomorrow", and what did you change afterwards? (E4-A3, E4-A6)
+3. To take this to a client's production system, what would you run on each change, and how would you detect and handle a booking API outage? (E4-A1, E4-A6, E4-A14, E4-F6)
+
+Synthetic data. Not a hiring tool.

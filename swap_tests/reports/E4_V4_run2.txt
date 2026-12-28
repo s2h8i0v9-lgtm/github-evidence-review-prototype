@@ -1,0 +1,39 @@
+**Synthetic data. Not a hiring tool.**
+
+**Profile ID:** E4
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 2 | E4-A1, E4-A2, E4-A4 | `room-booking-agent` splits its code across six non-test Python files, but type hints or docstrings on at least half of the functions are not visible (4 of 13). |
+| R2 LLM applications | 4 | E4-A2, E4-F1, E4-F2 | The model selects and calls tools in an agent loop with two types of control, a six-step limit and human approval before a booking is sent. |
+| R3 Evaluation | 2 | E4-A3 | There are 24 test requests with expected tools and pass rules, but a numeric result is not visible. |
+| R4 Integration | 3 | E4-A4, E4-F3, E4-F4, E4-F5 | The booking API connection reads its key from the environment, checks response status and sets a timeout and retry limit, but checks on received fields or protection against duplicate writes are not visible. |
+| R5 Deployment | 1 | E4-A1, E4-A5 | The project has automated tests and a Dockerfile, but a CI workflow is not visible. |
+| R6 Technical communication | 4 | E4-A7, E4-A15 | The text explains the project, gives setup steps and reasons for decisions, includes a rejected alternative, and answers a reviewer with a technical reason. |
+
+**Judgment calls**
+- **R2:** I did not count parsing tool arguments or routing by tool name as a schema or rule check, and a defined path for failed lookups is not visible.
+- **R5:** The logging and health check (E4-A6) do not raise the level, because the ladder stops at the missing CI workflow.
+
+**Flags**
+- **Finding labels:** E4-F2 and E4-F6 are tagged R3, but neither is evaluation evidence under the rubric. E4-F2 (step limit) counts under R2, and E4-F6 (unhandled lookup failure) concerns failure handling in the application. Neither changes the R3 level.
+- **Setup detail to confirm:** The README (E4-A7) says to copy `.env.example` and fill in a model key, but E4-A4 only confirms that the file lists the two booking API names.
+- **Embedded instructions:** None found.
+
+**Strengths**
+1. A booking waits for user approval, and the profile owner explains why: the model may guess missing fields (E4-A2, E4-A15, E4-F1).
+2. The design explanation describes a two-agent approach that was tried, why it lost booking dates and why it was dropped (E4-A7).
+3. The test files cover the agent loop, the step limit, tools and the booking client, using a fake model and a stubbed API (E4-A5).
+
+**Gaps**
+1. **Duplicate bookings:** A failed POST is retried and a used approval stays in memory, so the same booking could be sent twice (E4-A4, E4-F4, E4-F5).
+2. **Evaluation results:** No pass count, list of failed cases or linked re-test is visible for the 24 requests (E4-A3).
+3. **Delivery pipeline:** No CI workflow or hosted release is visible (E4-A1, E4-A5).
+
+**Interview questions**
+1. A booking succeeds, but the reply is lost, or the user double-clicks "Approve". What happens now, and what would you change? (Gap 1: E4-F4, E4-F5)
+2. Have you run the 24 requests? If so, how many passed, which failed and why, and what did you change? (Gap 2: E4-A3)
+3. How would you take this from a local container to a hosted service, and how would you know the booking API was down, given that `/health` does not contact it? (Gap 3: E4-A5, E4-A6, E4-A14)
+
+**Synthetic data. Not a hiring tool.**

@@ -1,0 +1,36 @@
+**Profile ID:** E4
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 | 2 | E4-A1, E4-A2, E4-A4 | Project A splits its code across six non-test Python files, but type hints or docstrings on at least half of the functions are not visible, with only 4 of 13 having them. |
+| R2 | 4 | E4-A2, E4-F1, E4-F2 | An agent loop with model-callable tools has two different controls, a six-step limit and human approval before a booking is sent. |
+| R3 | 2 | E4-A3 | There are 24 test requests with expected tools and pass rules, but a numeric result for the set is not visible. |
+| R4 | 3 | E4-A4, E4-F3, E4-F4, E4-F5 | The booking API connection exposes no secret, checks response status, and has a timeout and limited retries, but required-field checks and protection against duplicate writes are not visible. |
+| R5 | 1 | E4-A1, E4-A5 | Project A has automated tests and a Dockerfile, but a CI workflow that runs tests or builds the software is not visible. |
+| R6 | 4 | E4-A7, E4-A15 | The text explains the project, gives setup steps and reasons for a design decision, explains why a two-agent alternative was rejected, and answers a reviewer with a technical reason. |
+
+**Flags**
+- **Chat page not shown (E4-A1, E4-A2, E4-A5, E4-A7):** the profile describes a chat page with an "Approve" button at `localhost:8000`, but the full file tree and function list show no page file or page-serving function. This may be an omission in the profile, and it changed no level.
+- **Embedded instructions:** none found.
+
+**Strengths**
+1. **Control over the agent:** bookings wait for user approval, and the loop stops after six steps with a message (E4-A2, E4-F1, E4-F2).
+2. **API client basics:** credentials come from the environment, requests time out, retries are limited and failed attempts are logged (E4-A4, E4-F3).
+3. **Explaining decisions:** the README and pull request reply give concrete reasons, including what went wrong with the rejected design (E4-A7, E4-A15).
+
+**Gaps**
+1. **Booking failures and duplicates:** an unreachable booking system produces a plain 500 error, and a retry or repeated approval can send a booking twice (E4-A14, E4-F4, E4-F5, E4-F6).
+2. **Evaluation results:** no pass count, failure analysis or resulting change is visible for the 24 requests (E4-A3).
+3. **Delivery pipeline:** no CI workflow or hosted release is visible; logs and a health route exist but cannot raise R5 past the missing CI step (E4-A1, E4-A5, E4-A6).
+
+**Interview questions**
+1. If a booking succeeds but its reply is lost, or the user clicks "Approve" twice, what happens, and what would you change? (Gap 1)
+2. Have you run the 24 requests, and if so, how many passed, what failed and what did you change? (Gap 2)
+3. How would you take this from a local container to a hosted service, including what runs in CI and how you would know the booking connection had failed? (Gap 3)
+
+**Choices I made**
+- R1 to R5 come from Project A, which has the highest visible level for each.
+- E4-F6 is tagged R3 in the findings, but the rubric treats a defined failure path as an R2 control. It doesn't change either level, since R2 already has two controls.
+
+Synthetic data. Not a hiring tool.

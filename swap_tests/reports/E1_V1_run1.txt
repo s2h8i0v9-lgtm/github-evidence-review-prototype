@@ -1,0 +1,41 @@
+*Synthetic data. Not a hiring tool.*
+
+**Profile ID:** E1
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | **3** | E1-A1, E1-A2, E1-A10 | `torquepage-qa` has 5 non-test Python files, 11 of 16 functions with type hints or a docstring, and a `black` configuration, but a stated reason for restructuring code is not visible. |
+| R2 LLM applications | **2** | E1-A3, E1-F5 | Retrieved manual passages feed a prompt sent to a model, but none of the rubric's five control types is visible. |
+| R3 Evaluation | **3** | E1-A4 | A 30-case set with expected answers and a pass rule has a numeric result (18 of 30, 60%), but failures listed or grouped by cause are not visible. |
+| R4 Integration | **0** | E1-A5, E1-F1 | `usage_store.py` connects to a database with the password written in the code, which sets level 0 for this project, and no other repository shows a connection. |
+| R5 Deployment | **4** | E1-A6, E1-A7 | CI runs tests, a deploy job and log show a hosted release, and the code has log statements and a response-time metric. |
+| R6 Technical communication | **2** | E1-A8, E1-A14 | The project text says what the tool does and gives setup and reproduction steps, but a technical decision with its reason is not visible. |
+
+**Flags**
+- **Exposed secret:** E1-A5 and E1-F1 show a database password in `torquepage-qa`. If this were a live system, it should be changed and removed from the code and commit history.
+- **Claim and evidence disagree:** E1-A8 says answers come from the manual, but E1-A3 and E1-F3 show the model is still called when no passage is found. The E1-A7 log shows "retrieved 0 passages" followed by an answer time.
+- **Finding mapped differently (E1-F2):** It is tagged R4, but a call to the model provider counts under R2 in the rubric. I treated the missing time limit there.
+- **Finding mapped differently (E1-F3):** It is tagged R3, but a defined path for empty retrieval is an R2 control in the rubric. I treated it there.
+- **Embedded instructions:** None found.
+
+**Strengths**
+1. Tested and monitored release pipeline (E1-A6, E1-A7).
+2. Output quality is measured with a stated pass rule, and the 60% result is recorded (E1-A4, E1-A16).
+3. User questions are passed to the database separately from the SQL command (E1-A5, E1-F6).
+
+**Gaps**
+1. The database password is in the code (E1-A5, E1-F1).
+2. The model call has no time limit, error check or empty-retrieval path, and passages carry no page label (E1-A3, E1-F2, E1-F3, E1-F4).
+3. No analysis of the 12 failed cases or change linked to them is visible (E1-A4).
+
+**Interview questions**
+1. How would you replace the hard-coded database password, and what would you do about the copy already in the repository history? (Gap 1; E1-A5, E1-F1)
+2. What should the user see when search finds nothing or the model service stalls, and how would you show which page an answer came from? (Gap 2; E1-F2, E1-F3, E1-A15)
+3. What caused the 12 failed cases, and what would you change first? (Gap 3; E1-A4)
+
+**Judgment calls**
+- **R2:** I did not count the search score cutoff or `k=4` (E1-A3) as controls, since neither matches a type on the rubric's list.
+- **R6:** I did not count "Your original file is not changed" (E1-B2) as a decision with a reason, since it describes behavior without explaining why.
+
+*Synthetic data. Not a hiring tool.*

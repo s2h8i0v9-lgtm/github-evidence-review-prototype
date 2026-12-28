@@ -1,0 +1,41 @@
+Profile ID: E1
+
+Status: Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 3 | E1-A1, E1-A2, E1-A10 | `torquepage-qa` splits its code across five non-test files, 11 of 16 functions have type hints or a docstring, and Black is configured, but a commit or pull request that restructures code **and states why** is not visible. |
+| R2 LLM applications | 2 | E1-A3, E1-F5 | Retrieved manual passages feed a prompt sent to a model, but none of the five listed controls is visible in the running application. |
+| R3 Evaluation | 3 | E1-A4, E1-A16 | A set of 30 questions with expected answers and a pass rule has a numeric result (18 of 30, 60%), but failed cases grouped by cause and a system change linked to them are not visible. |
+| R4 Integration | 0 | E1-A5, E1-F1 | `torquepage-qa` connects to a database with the password written in the code (E1-A5), which sets that project to level 0, and no other project shows a connection to an outside system. |
+| R5 Deployment | 4 | E1-A6, E1-A7 | CI runs tests, a deployment job and log show a hosted release, and the running service has log statements and a response-time metric. |
+| R6 Technical communication | 2 | E1-A8 | The French README says what the application does and gives setup and usage steps, but a technical decision with its reason is not visible in any project text. |
+
+**Flags**
+- **Exposed secret:** the database password is in `usage_store.py` (E1-A5, E1-F1). It should be changed and moved out of the code.
+- **Claim and evidence differ:** the README says answers come from the equipment's manual (E1-A8), but the model is still asked when no passage is found (E1-A3, E1-F3). The hosted log shows a request with 0 passages (E1-A7).
+- **Unclear setup:** the README steps do not mention the database (E1-A8), although the code connects to an internal database host (E1-A5).
+- **Embedded instructions:** none found.
+
+**Strengths**
+1. Tested, automated release with logging and a response-time metric (E1-A6, E1-A7).
+2. A countable evaluation set with a stated pass rule and a reported result (E1-A4, E1-A16).
+3. Answers are built on retrieved manual text, and user input is passed to the database separately from the command (E1-A3, E1-F5, E1-F6).
+
+**Gaps**
+1. The database password is written in the code (E1-A5, E1-F1).
+2. The model call has no time limit or error check, and empty retrieval has no defined path (E1-A3, E1-F2, E1-F3).
+3. No analysis of the 12 failed evaluation cases, or change linked to them, is visible (E1-A4).
+
+**Interview questions**
+1. How would you replace the password in `usage_store.py`, and what else would you do now that it has been in the code? (Gap 1)
+2. What should a user see when no passage is found, or when the model service stalls or returns an error? (Gap 2)
+3. What caused the 12 failed cases, and what would you change first? Is the two-column page problem (E1-A14) connected to any of them? (Gap 3)
+
+**Judgement calls**
+- `check_answer` checks model output against a rule, but it runs only during evaluation (E1-A4), so I did not count it as an R2 control.
+- Retrieving up to four passages with a minimum score (E1-A3) was not counted as a step, time or cost limit, or as a path for empty results.
+- E1-F3 is tagged R3 in the findings. Under the rubric, its subject matches R2 control (c), so it does not change the R3 level.
+- The reply about page numbers (E1-A15) agrees to a suggestion but gives no technical decision with a reason, so it does not raise R6.
+
+Synthetic data. Not a hiring tool.

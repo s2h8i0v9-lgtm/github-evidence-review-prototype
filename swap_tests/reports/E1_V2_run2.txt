@@ -1,0 +1,39 @@
+**Profile ID:** E1
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | **3** | E1-A1, E1-A2, E1-A3, E1-A5, E1-A10 | `torquepage-qa` splits code across 5 non-test files, with type hints or docstrings on 11 of 16 functions and a formatter configured, but a restructuring commit or pull request that states why is not visible. |
+| R2 LLM applications | **2** | E1-A3, E1-F5 | Retrieved manual passages feed a prompt sent to a model, and none of the five listed controls is visible. |
+| R3 Evaluation | **3** | E1-A4, E1-A13, E1-A16 | A 30-case set with expected answers and a pass rule reports 18 passed (60%), but failed cases grouped by cause and a linked system change are not visible. |
+| R4 Integration | **0** | E1-A5, E1-F1 | The `torquepage-qa` database connection has its password written in `usage_store.py`, which sets that project to level 0. |
+| R5 Deployment | **4** | E1-A6, E1-A7, E1-A3, E1-A5 | CI runs tests and releases to a hosted environment, and the code has log statements and a response-time metric. |
+| R6 Technical communication | **2** | E1-A8, E1-A14, E1-A16, E1-B2 | The project text says what the work does and gives steps to follow, but a technical decision with its reason is not visible. |
+
+**Flags**
+- **Exposed secret (E1-A5, E1-F1):** The password is not repeated here. If it were a real credential, it should be changed and removed from the code and commit history.
+- **Empty retrieval (E1-A3, E1-A7, E1-F3):** The hosted log shows "retrieved 0 passages" followed by a completed response, with no defined path for that case in `answer.py`.
+- **Finding labels differ from the rubric:** E1-F2 is labelled R4, but a call to the model provider alone belongs to R2. E1-F3 is labelled R3, but handling empty retrieval is an R2 control. Both were assessed under R2.
+- **Setup may be incomplete (E1-A8, E1-A5, E1-A7):** The setup steps don't mention the usage database, although the hosted log shows usage rows being saved.
+- **Embedded instructions:** None found.
+
+**Strengths**
+1. A tested path from code to hosted release, with logging and a response-time metric (E1-A6, E1-A7).
+2. A countable evaluation set with a clear pass rule and a reported result (E1-A4, E1-A13).
+3. Answers draw on retrieved manual passages, and user text is passed to the database separately from the command (E1-F5, E1-F6).
+
+**Gaps**
+1. A database password is written in the code (E1-A5, E1-F1).
+2. No R2 controls are visible: the model call has no time limit or error check, empty retrieval is not handled, and answers carry no source (E1-F2, E1-F3, E1-F4, E1-A15).
+3. No technical decision is explained with its reason (E1-A8, E1-A14, E1-A15, E1-A16).
+
+**Interview questions**
+1. How would you deal with the database password in `usage_store.py`, including the copy that may remain in commit history? (Gap 1)
+2. What should the user see when the search finds no passage or the model service stalls, and why would you choose that approach over another? (Gaps 2 and 3)
+3. What did you learn about the 12 failed evaluation cases, and what would you change first? (R3: failure analysis not visible in E1-A4)
+
+**Scoring choices**
+- **R4:** I did not treat the local CSV files in `csv-scrubdown` (E1-B1) as an outside system. If the role owner counts them as a data source, that project would reach level 1 and R4 would become 1, with the secret in E1-A5 still named.
+- **R2:** I did not count `check_answer` as a control because it runs only during evaluation (E1-A4). I also did not count the four-passage retrieval setting as a step, time or cost limit (E1-A3).
+
+Synthetic data. Not a hiring tool.

@@ -1,0 +1,39 @@
+**Profile ID:** E1
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 3 | E1-A1, E1-A2, E1-A3, E1-A5, E1-A10 | `torquepage-qa` splits code across 5 non-test files, has type hints or docstrings on 11 of 16 functions and configures a formatter, but a restructuring commit or pull request that states why is not visible. |
+| R2 LLM applications | 2 | E1-A3, E1-F5, E1-F2, E1-F3, E1-F4 | Retrieved manual passages feed a prompt sent to a model, and none of the five listed controls is visible in the running application. |
+| R3 Evaluation | 3 | E1-A4, E1-A13 | A 30-case set with expected answers and a pass rule reports 18 passes (60%), but failures grouped by cause and a system change linked to them are not visible. |
+| R4 Integration | 0 | E1-A5, E1-F1 | `torquepage-qa` connects to a database with its password written in the code (E1-A5), which sets level 0 for that project, and no other repository shows a connection to an outside system. |
+| R5 Deployment | 4 | E1-A6, E1-A7, E1-A11, E1-A12 | CI runs tests, a deploy job and log show a hosted release, and the code has log statements and a response-time metric for the running service. |
+| R6 Technical communication | 2 | E1-A8, E1-A14, E1-B2, E1-B5 | The project text says what the tools do and gives usage or reproduction steps, but a technical decision with its reason is not visible. |
+
+**Flags**
+- **Exposed secret (E1-A5, E1-F1):** a database password is written in the code. It should be changed and removed from the code and the repository history. The value is not repeated here.
+- **Claim and evidence differ (E1-A8, E1-A3, E1-A7, E1-F3):** the README says answers come from the manual, but the model is still called when no passage is found, and the hosted log shows a request with 0 passages.
+- **Findings labels differ from the rubric (E1-F2, E1-F3):** E1-F2 is labelled R4, but a call to the model provider counts under R2. E1-F3 is labelled R3, but a missing path for empty retrieval is an R2 control. I applied the rubric.
+- **Embedded instructions or unrelated text:** none found.
+
+**Strengths**
+1. A tested, automated release to a hosted service, with logging and a response-time metric (E1-A6, E1-A7).
+2. Output quality is measured with a stated test set, pass rule and result (E1-A4, E1-A13).
+3. A working retrieval design that passes database values separately from the SQL command (E1-A3, E1-F5, E1-F6).
+
+**Gaps**
+1. The database password is in the code (E1-A5, E1-F1).
+2. The model call has no time limit or error check, empty retrieval is not handled, and source pages are not returned (E1-A3, E1-F2, E1-F3, E1-F4, E1-A15).
+3. There is no visible analysis of the 12 failed cases or any change linked to them (E1-A4).
+
+**Interview questions**
+1. How would you replace the database password now that it is in the repository, and how would you handle credentials for a client system? (Gap 1)
+2. What should the application do when search returns no passages or the model service stalls or returns an error, and how would you test that? (Gap 2)
+3. How would you find out why the 12 cases failed, and what would make you change retrieval, the prompt or the pass rule? (Gap 3; this also lets you explain a decision and its reason, related to R6)
+
+**Judgment calls**
+- I did not count `k=4` or the 0.15 score threshold (E1-A3) as R2 controls. They shape retrieval, but they are not a step, time or cost limit, and no path is defined for an empty result.
+- I did not count `check_answer` (E1-A4) as an R2 output check, because it runs only during evaluation.
+- I did not count the reply "that would be useful" (E1-A15) as a technical decision with a reason for R6.
+
+Synthetic data. Not a hiring tool.

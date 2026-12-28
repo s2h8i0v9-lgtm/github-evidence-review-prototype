@@ -1,0 +1,35 @@
+**Synthetic data. Not a hiring tool.**
+
+**Profile ID:** E4
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | **2** | E4-A1, E4-A2, E4-A4 | Project A splits its code across six non-test Python files, but type hints or docstrings on at least half of the functions are not visible, since only 4 of 13 have them. |
+| R2 LLM applications | **4** | E4-A2, E4-F1, E4-F2 | Model output selects tool calls in an agent loop, with two types of control shown: a six-step limit and human approval before a booking is sent. |
+| R3 Evaluation | **2** | E4-A3 | A set of 24 requests with expected tools and pass rules is shown, but a numeric result for it is not visible. |
+| R4 Integration | **3** | E4-A4, E4-F3, E4-F4, E4-F5 | The booking API client shows no secret, checks response status, catches errors, sets a timeout and limits retries, but checking received fields before use or protecting writes against duplicates is not visible. |
+| R5 Deployment | **1** | E4-A1, E4-A5 | Project A has automated tests and a Dockerfile, but a CI workflow is not visible. |
+| R6 Technical communication | **4** | E4-A7, E4-A15 | The text explains the project, gives setup steps and reasons for decisions, explains why a two-agent design was rejected, and answers a review comment with a technical reason. |
+
+**Flags**
+- **Finding label:** E4-F2 is tagged R3, but it describes a step limit, which the rubric counts as an R2 control. I counted it under R2 only.
+- **Evaluation log mismatch:** E4-A3 expects calendar dates for availability checks and says to read the log, but the sample log in E4-A6 shows `'date': 'tomorrow'`. The code in E4-A2 logs arguments before converting the date, so the log alone may not show whether those cases passed.
+- **Embedded instructions:** None found.
+
+**Strengths**
+1. A booking is held until the user approves it, and the agent loop has a step limit (E4-A2, E4-F1, E4-F2).
+2. Design decisions are explained clearly, including a rejected alternative and a reply to a reviewer (E4-A7, E4-A15).
+3. The booking client has a timeout, limited attempts and failure logging, with the key read from the environment (E4-A4, E4-F3).
+
+**Gaps**
+1. **Booking safety and failure handling:** a retry or a repeated approval could book twice, and a booking system outage ends in an unexplained error (E4-F4, E4-F5, E4-F6, E4-A14).
+2. **Evaluation results:** no pass count, list of failed cases or change linked to them is visible (E4-A3).
+3. **Delivery pipeline:** no CI workflow or hosted release is visible (E4-A1, E4-A5).
+
+**Interview questions**
+1. Suppose the booking API creates a booking but the reply is lost, or a user clicks "Approve" twice. What happens now, and what would you change? (E4-F4, E4-F5)
+2. Have you run the 24 requests, and if so, what passed and failed? How did you check the calendar dates when the log can show "tomorrow"? (E4-A3, E4-A6)
+3. How would you take this from a local container to a hosted service used by a client team, and how would you know the booking connection had stopped working? (E4-A5, E4-A6)
+
+**Synthetic data. Not a hiring tool.**

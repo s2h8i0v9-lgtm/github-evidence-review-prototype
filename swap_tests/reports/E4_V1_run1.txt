@@ -1,0 +1,30 @@
+**Profile ID:** E4
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification |
+|---|---|---|---|
+| R1 Python engineering | **2** | E4-A1, E4-A2, E4-A4 | Project A splits its code across six non-test Python files, but type hints or docstrings on at least half of the functions are not visible, since only 4 of 13 have them. |
+| R2 LLM applications | **4** | E4-A2, E4-F1, E4-F2 | A model in an agent loop chooses and calls tools, with two types of control shown: a six-step limit and human approval before a booking is sent. |
+| R3 Evaluation | **2** | E4-A3 | There are 24 stated test cases with expected tools and pass rules, but a numeric result is not visible. |
+| R4 Integration | **3** | E4-A4, E4-F3, E4-F4, E4-F5 | The booking API connection shows no secret, checks response status, catches errors, and has a timeout and limited retries, but checking of received fields or types and protection against duplicate writes are not visible. |
+| R5 Deployment | **1** | E4-A1, E4-A5 | Project A has automated tests and a Dockerfile, but a CI workflow that runs tests or builds the software is not visible. |
+| R6 Technical communication | **4** | E4-A7, E4-A15 | The README explains the project, setup steps, a design decision and a rejected alternative with its reason, and a pull request reply answers a reviewer with a technical reason. |
+
+**Flags:** None
+
+**Strengths**
+1. **A person controls bookings, and the loop is bounded.** The model cannot book by itself in this flow and stops after six steps (E4-A2, E4-F1, E4-F2).
+2. **Design decisions are explained clearly,** including what was tried and dropped, and why approval is asked every time (E4-A7, E4-A15).
+3. **The evaluation set is specific.** It fixes the date and includes missing details, unsupported requests, a past date and a room that does not exist (E4-A3).
+
+**Gaps**
+1. **Duplicate bookings are possible.** A failed `POST` is retried with nothing marking it as a repeat, and a used approval is not removed (E4-A4, E4-A2, E4-F4, E4-F5).
+2. **A failed room lookup is not handled by the agent.** If the booking API stays down, the user gets a plain 500 error (E4-A2, E4-A14, E4-F6).
+3. **No evaluation results or CI workflow are visible** (E4-A3, E4-A1).
+
+**Interview questions**
+1. Suppose the booking system creates a room booking but the reply is lost, or the user clicks "Approve" twice. What happens now, and what would you change? (Gap 1)
+2. When a room lookup fails after all three attempts, what should the model and the user see, and how would you test it? (Gap 2)
+3. Have you run the 24 requests? If so, what passed, what failed and what did you change, and how would you run these checks automatically? (Gap 3)
+
+Synthetic data. Not a hiring tool.

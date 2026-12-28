@@ -1,0 +1,36 @@
+**Profile ID:** E1
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | **3** | E1-A1, E1-A2, E1-A3, E1-A5, E1-A10 | `torquepage-qa` splits its code across five non-test files, has type hints or a docstring on 11 of 16 functions and configures a formatter, but a restructuring commit or pull request that states why is not visible (E1-A10 has no commit body). |
+| R2 LLM applications | **2** | E1-A3, E1-F5 | Retrieved manual passages are placed in a prompt sent to a model, but none of the five listed controls is visible. |
+| R3 Evaluation | **3** | E1-A4, E1-A13, E1-A16 | A 30-case test set with expected answers and a pass rule reports 18 of 30 passed (60%), but failed cases grouped by cause and a change linked to them are not visible. |
+| R4 Integration | **0** | E1-A5, E1-F1, E1-B1 | `torquepage-qa` connects to a database with its password written as a real value in `usage_store.py` (E1-A5), which sets level 0 for that project, and `csv-scrubdown` has no connection code that could score higher. |
+| R5 Deployment | **4** | E1-A6, E1-A7 | CI runs the tests and triggers a hosted release confirmed by a deployment log, and the running service has log statements and a response-time metric exposed at `/metrics`. |
+| R6 Technical communication | **2** | E1-A8, E1-B2, E1-A14, E1-A15, E1-A16 | The project text says what the tools do and gives setup, usage and reproduction steps, but a technical decision with its reason is not visible. |
+
+**Flags**
+- **Claim and evidence:** The README says answers come from the equipment's manual (E1-A8), but the model is still called when no passage is found (E1-A3, E1-F3). The hosted log shows "retrieved 0 passages" followed by a completed response (E1-A7), though the answer itself is not shown.
+- **Finding tag (E1-F2):** It is tagged R4, but it concerns the call to the model provider, which the rubric assigns to R2. It did not affect the R4 level.
+- **Finding tag (E1-F3):** It is tagged R3, but a defined path for empty retrieval is R2 control (c). I considered it under R2.
+- **Embedded instructions:** None found.
+
+**Scoring choices:** I did not count the four-passage limit or the 0.15 relevance threshold (E1-A3) as R2 controls, because neither is a step, time or cost limit or a defined path for empty results. The answer check in E1-A4 runs only during evaluation, so it is not counted as a control either.
+
+**Strengths**
+1. A path from tests to hosted release, with logging and a response-time metric (E1-A6, E1-A7).
+2. A countable test set with a clear pass rule and a reported result (E1-A4, E1-A13).
+3. A working retrieval design that gives manual passages to the model, in code split by task (E1-A1, E1-A3, E1-F5).
+
+**Gaps**
+1. The database password is in the code; it should be replaced and then loaded from outside the code, for example from an environment variable as the model key already is (E1-A5, E1-F1, E1-A3).
+2. The model call has no time limit or error check, empty retrieval has no defined path, and passages carry no page or source label (E1-F2, E1-F3, E1-F4, E1-A15).
+3. There is no visible analysis of the 12 failed cases or any change linked to them (E1-A4).
+
+**Interview questions**
+1. The database password is written in `usage_store.py`. What steps would you take to fix this, including for copies already in the commit history? (E1-F1)
+2. Your hosted log shows a request where no passages were retrieved. What should the user see then, and what should happen if the model service stalls or returns an error? (E1-A7, E1-F2, E1-F3)
+3. Twelve of the 30 evaluation cases failed. How would you find the causes, decide what to change first and explain that choice to a client team? (E1-A4)
+
+*Synthetic data. Not a hiring tool.*

@@ -1,0 +1,38 @@
+Synthetic data. Not a hiring tool.
+
+**Profile ID:** E1
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 3 | E1-A1, E1-A2, E1-A10 | `torquepage-qa` splits its code across five non-test files, has type hints or docstrings on 11 of 16 functions and configures a formatter, but a restructuring commit or pull request that states why is not visible. |
+| R2 LLM applications | 2 | E1-A3, E1-F5, E1-F3 | Retrieved manual passages feed a prompt sent to a model, but none of the rubric's five control types is visible, including a defined path for when retrieval returns nothing. |
+| R3 Evaluation | 3 | E1-A4, E1-A16 | A 30-case test set with expected answers and a pass rule has a numeric result (18 of 30, 60%), but failed cases listed by cause and a linked system change are not visible. |
+| R4 Integration | 0 | E1-A5, E1-F1, E1-B1 | `torquepage-qa` connects to a database with its password written in the code (E1-A5), which sets that project to level 0, and `csv-scrubdown` shows no network or database connection. |
+| R5 Deployment | 4 | E1-A6, E1-A7, E1-A3 | CI runs tests, a deployment step and log show a hosted release, and the running service has log statements and a response-time metric. |
+| R6 Technical communication | 2 | E1-A8, E1-A14, E1-B2, E1-B5 | The project text says what the tools do and gives setup, usage and reproduction steps, but a technical decision with its reason is not visible. |
+
+**Judgment call:** I did not count the local CSV files in `csv-scrubdown` as an outside system for R4. If a reviewer counts them as a data source, R4 would be 1, and the exposed password would still need to be named.
+
+**Flags:**
+- **Exposed secret (E1-A5, E1-F1):** A database password appears in the code and is not repeated here. If it is in use anywhere, it should be changed and moved out of the code.
+- **Finding tag differs from the rubric (E1-F2):** It is tagged R4, but the rubric places a call to the model provider under R2, so it did not affect R4.
+- **Finding tag and level rules (E1-F3):** It is tagged R3, but the missing empty-result path bears on the R2 controls, not on the R3 ladder.
+- **Embedded instructions:** None found.
+
+**Strengths:**
+1. There is a path from tests to a hosted release, with logging and a metric (E1-A6, E1-A7).
+2. Output quality is measured on a stated test set, and the result is reported at 60% (E1-A4, E1-A16).
+3. Database values, including user questions, are passed separately from the SQL command (E1-A5, E1-F6).
+
+**Gaps:**
+1. The database password is written in the code (E1-A5, E1-F1).
+2. The model is still called when no passage is found, passages carry no page or source label, and the call has no timeout or status check (E1-A3, E1-F2, E1-F3, E1-F4, E1-A15).
+3. There is no visible analysis of the 12 failed cases or any change made because of them (E1-A4).
+
+**Interview questions:**
+1. How would you handle the database password now that it is in the code, and how would you supply credentials to the service afterwards? (E1-A5, E1-F1)
+2. The logs show a request where no passages were retrieved. What should the user see then, and how would you show which page an answer came from? (E1-A7, E1-F3, E1-F4, E1-A15)
+3. What caused the 12 failures, and could the `must_include` rule pass an incomplete answer, such as one giving the bolt torque without the cross pattern? (E1-A4)
+
+Synthetic data. Not a hiring tool.

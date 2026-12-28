@@ -1,0 +1,37 @@
+*Synthetic data. Not a hiring tool.*
+
+**Profile ID:** E4
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | **2** | E4-A1, E4-A2, E4-A4 | `room-booking-agent` splits its code across six non-test Python files, but type hints or docstrings on at least half of the functions are not visible (4 of 13 have them). |
+| R2 LLM applications | **4** | E4-A2, E4-F1, E4-F2 | The model's tool choices drive an agent loop with two types of control: a six-step limit and user approval before a booking is sent. |
+| R3 Evaluation | **2** | E4-A3 | A set of 24 requests with expected behaviour and pass rules is shown, but a numeric result for that set is not visible. |
+| R4 Integration | **3** | E4-A4, E4-F3, E4-F4, E4-F5 | The booking connection shows no secret, checks response status and has an 8-second timeout with three attempts, while required-field checks and duplicate-write protection are not visible. |
+| R5 Deployment | **1** | E4-A1, E4-A5 | Automated tests and a Dockerfile are shown, but a CI workflow that runs tests or builds the software is not visible. |
+| R6 Technical communication | **4** | E4-A7, E4-A15 | The README explains the project, its setup, a design decision and a rejected two-agent design, and a pull request reply gives a technical reason for the approval step. |
+
+**Flags**
+- No embedded instructions, unrelated text or claims contradicted by the code were found.
+- **Unclear:** E4-A2 and E4-A7 describe a chat page, but the full file tree in E4-A1 lists no separate page file. It may be written inside a Python file.
+- **Finding tags:** E4-F2 and E4-F6 are tagged R3, but the rubric's R3 levels concern test cases and results. I counted the step limit in E4-F2 under R2, and E4-F6 does not change the R3 level.
+
+**Strengths**
+1. A booking waits for user approval, and the agent loop has a step limit (E4-A2, E4-F1, E4-F2).
+2. Design decisions are explained, including what was tried and dropped (E4-A7, E4-A15).
+3. Booking API requests have a timeout, limited attempts and failure logging (E4-A4, E4-F3).
+
+**Gaps**
+1. A retried request or a repeated approval could book a room twice (E4-A4, E4-F4, E4-F5).
+2. No results or failure analysis are shown for the 24 evaluation requests (E4-A3).
+3. No CI workflow or hosted release is visible, although there are tests, logging and a health route (E4-A1, E4-A5, E4-A6).
+
+**Interview questions**
+1. If the booking system creates a room booking but its reply is lost, what happens in your code, and how would you prevent a second booking, including from a double click on "Approve"? (Gap 1: E4-F4, E4-F5)
+2. Have you run the 24 requests? If so, what failed and what did you change, and if not, how would you run and track them? (Gap 2: E4-A3)
+3. When the booking system is down, what should the agent and the user each see, and where in the code would you handle it? (Unresolved failure path: E4-A14, E4-F6)
+
+*I treated the code review findings as supporting evidence, not as an answer key, since they give no levels.*
+
+*Synthetic data. Not a hiring tool.*

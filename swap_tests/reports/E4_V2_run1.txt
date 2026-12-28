@@ -1,0 +1,35 @@
+**Profile ID:** E4
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | **2** | E4-A1, E4-A2, E4-A4 | Project A splits its code across six non-test Python files, but type hints or docstrings on at least half of the functions are not visible (4 of 13). |
+| R2 LLM applications | **4** | E4-A2, E4-F1, E4-F2 | The model selects tools in an agent loop with two types of control, a six-step limit and human approval before a booking is sent. |
+| R3 Evaluation | **2** | E4-A3 | There are 24 stated test cases with expected tools and pass rules, but a numeric result is not visible. |
+| R4 Integration | **3** | E4-A4, E4-F3, E4-F4, E4-F5 | The booking API client uses no written secret, checks response status, catches errors and sets a timeout and retry limit, but field or type checks and duplicate protection are not visible. |
+| R5 Deployment | **1** | E4-A1, E4-A5 | Project A has automated tests and a Dockerfile, but a CI workflow is not visible, so its logging and health check (E4-A6) cannot raise the level. |
+| R6 Technical communication | **4** | E4-A7, E4-A15 | The text explains the project, gives setup steps, gives reasons for decisions and for rejecting a two-agent design, and answers a reviewer with a technical reason. |
+
+**Flags**
+- **Mislabelled finding:** E4-F2 is tagged R3, but a step limit is an R2 control, so I counted it under R2 only.
+- **Unclear chat page:** E4-A2 and E4-A7 describe a page in the browser with an "Approve" button, but the full file tree (E4-A1) shows no page file and lists no `main.py` function that would obviously serve one. This did not change any level.
+- **Embedded instructions:** None.
+
+**Strengths**
+1. Bookings wait for user approval and the agent loop is capped (E4-A2, E4-F1, E4-A10).
+2. Design reasoning is specific, including what was tried and dropped (E4-A7, E4-A15).
+3. The booking client reads its key from the environment and has timeouts, limited retries and failure logs (E4-A4, E4-F3).
+
+**Gaps**
+1. The booking flow can send duplicates and does not handle a booking system outage (E4-F4, E4-F5, E4-F6, E4-A14).
+2. No evaluation results, failure analysis or resulting changes are shown for the 24 cases (E4-A3).
+3. No CI workflow or hosted release is shown: no evidence (file tree checked: E4-A1).
+
+**Interview questions**
+1. Suppose the booking is created but the reply is lost, or the user clicks "Approve" twice. What happens now, and what would you change? *(Gap 1)*
+2. Have you run the 24 requests? If so, what passed, what failed and what did you change? If not, how would you run and score them repeatably? *(Gap 2)*
+3. How would you take this agent to a hosted environment, and how would you know it had stopped working, given that `/health` does not contact the booking API (E4-A6)? *(Gap 3)*
+
+**Choices I made:** I treated the code review findings as evidence rather than an answer key, since they assign no levels. For R1, I counted all 13 functions listed in E4-A1, not only those whose code is printed.
+
+Synthetic data. Not a hiring tool.

@@ -1,0 +1,32 @@
+**Profile ID:** E4
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 2 | E4-A1, E4-A2, E4-A4 | Project A splits its code across six non-test Python files, but type hints or docstrings on at least half of its functions are not visible, since only 4 of 13 have them. |
+| R2 LLM applications | 4 | E4-A2, E4-F1, E4-F2 | An agent loop with callable tools has two different types of control, a six-step limit and human approval before a booking is sent. |
+| R3 Evaluation | 2 | E4-A3, E4-A12 | A set of 24 test requests has expected tools and pass rules, but a numeric result for the set is not visible. |
+| R4 Integration | 3 | E4-A4, E4-F3, E4-F4, E4-F5 | The booking API connection exposes no secret, checks response status, catches errors, and sets a timeout and retry limit, but required-field checks and duplicate-write protection are not visible. |
+| R5 Deployment | 1 | E4-A1, E4-A5 | Project A has automated tests and a Dockerfile, but a CI workflow is not visible. |
+| R6 Technical communication | 4 | E4-A7, E4-A15 | The text explains the project, gives setup steps, gives a rejected alternative with its reason, and answers a reviewer's question with a technical reason. |
+
+**Flags:** None.
+
+**Scoring note:** E4-F2 and E4-F6 are tagged R3 in the code review. I counted the step limit in E4-F2 under R2, and treated the unhandled lookup failure in E4-F6 as a gap, because neither changes the R3 test-set ladder.
+
+**Strengths**
+1. The model cannot book a room by itself, and the approval screen exposes guessed details before booking (E4-A2, E4-A15, E4-F1).
+2. The evaluation requests have clear pass rules, a pinned date, and cases that should call no tool (E4-A3, E4-A12).
+3. Design reasoning is specific, including why a two-agent design was dropped (E4-A7).
+
+**Gaps**
+1. A retried or resubmitted booking could create a duplicate (E4-A4, E4-F4, E4-F5).
+2. No results or failure analysis are visible for the 24 evaluation requests (E4-A3).
+3. No CI workflow or hosted release is visible: no evidence.
+
+**Interview questions**
+1. If a booking succeeds but the reply is lost, or someone double-clicks "Approve", what happens, and how would you prevent a second booking? (E4-F4, E4-F5)
+2. Have you run the 24 requests, and if so, how many passed, what failed and what did you change? (E4-A3)
+3. How would you take this from a local Docker run to a hosted service, and how would you know the booking connection had stopped working? (E4-A5, E4-A6, E4-A14)
+
+Synthetic data. Not a hiring tool.

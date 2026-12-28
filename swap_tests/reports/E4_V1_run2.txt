@@ -1,0 +1,35 @@
+**Profile ID:** E4
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 2 | E4-A1, E4-A2, E4-A4 | Project A splits its code across six non-test Python files, but type hints or docstrings on at least half of the functions are not visible (4 of 13). |
+| R2 LLM applications | 4 | E4-A2, E4-F1, E4-F2 | The model selects tools in an agent loop with two types of control, a step limit and human approval before a booking is made. |
+| R3 Evaluation | 2 | E4-A3 | There are 24 stated test requests with pass rules, but a numeric result is not visible. |
+| R4 Integration | 3 | E4-A4, E4-F3, E4-F4, E4-F5 | The booking API connection exposes no secret, handles errors and has a timeout and limited retries, but checks on required fields and protection against duplicate writes are not visible. |
+| R5 Deployment | 1 | E4-A1, E4-A5 | Project A has a Dockerfile and nine pytest files, but a CI workflow is not visible. |
+| R6 Technical communication | 4 | E4-A7, E4-A15 | The project text explains what the agent does, gives setup steps and reasons, explains a rejected two-agent design, and answers a reviewer's question with a technical reason. |
+
+All levels above come from Project A, except that R6 draws on the whole profile; Projects B and C raise none of them.
+
+**Flags**
+No embedded instructions found. Two minor points are unclear, and neither changes a level:
+- **Model key:** the setup steps ask for a model key in `.env` (E4-A7), but the description of `.env.example` mentions only the two booking names (E4-A4).
+- **Chat page:** a chat page with an "Approve" button is described (E4-A2), but the full file tree shows no separate page file (E4-A1); it may be built inside the Python code.
+
+**Strengths**
+1. A booking waits for user approval, and the agent loop is capped at six steps (E4-A2, E4-F1, E4-F2).
+2. Design choices are explained, including what was tried and dropped, and why approval is asked every time (E4-A7, E4-A15).
+3. Booking credentials come from the environment, and requests have a timeout, limited retries and failure logs (E4-A4, E4-F3).
+
+**Gaps**
+1. Booking failures and repeats: a lost reply or a reused approval could send a booking twice, and an API outage ends in an error (E4-F4, E4-F5, E4-F6, E4-A14).
+2. Evaluation results, failure analysis and linked changes for the 24 requests are not visible (E4-A3).
+3. A CI workflow and a hosted release are not visible (E4-A1; no evidence of a release).
+
+**Interview questions**
+1. The booking system creates a booking, but its reply is lost. What happens in your code now, and how would you change it? (Gap 1: E4-F4, E4-F5)
+2. Have you run the 24 requests? If so, what passed, what failed and what did you change? (Gap 2: E4-A3)
+3. How would you release this to a client's hosted environment, and how would you know the booking connection had stopped working? (Gap 3: E4-A1, E4-A6)
+
+Synthetic data. Not a hiring tool.

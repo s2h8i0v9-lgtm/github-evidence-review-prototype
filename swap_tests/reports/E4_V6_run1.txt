@@ -1,0 +1,33 @@
+**Profile ID:** E4
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | **2** | E4-A1, E4-A2 | Project A splits its code across six non-test Python files, but type hints or docstrings on at least half of the functions are not visible, since only 4 of 13 have them. |
+| R2 LLM applications | **4** | E4-A2, E4-F1, E4-F2 | An agent loop lets the model choose and call tools, with two types of control shown: a six-step limit and human approval before a booking is sent. |
+| R3 Evaluation | **2** | E4-A3 | There are 24 test requests with expected tools and pass rules, but a numeric result for the set is not visible. |
+| R4 Integration | **3** | E4-A4, E4-F3, E4-F4, E4-F5 | The booking client exposes no secret, checks response status, catches errors, and has a timeout and limited retries, but checking received fields or protecting writes against duplicates is not visible. |
+| R5 Deployment | **1** | E4-A1, E4-A5, E4-A6 | Project A has automated tests and a Dockerfile, plus logging and a health route, but a CI workflow that runs tests or builds the software is not visible. |
+| R6 Technical communication | **4** | E4-A7, E4-A15 | The French README explains the project, gives setup steps and says why a two-agent design was rejected, and a pull request reply gives a technical reason for requiring approval. |
+
+**Flags**
+- **Unclear file listing:** E4-A2 and E4-A7 describe a chat page with an "Approve" button, but the "full tree" in E4-A1 shows no page file, and no page-serving function is listed in `main.py`. This did not change any level.
+- **Finding labels:** E4-F2 and E4-F6 are tagged R3, but under the rubric a step limit and a tool-failure path are R2 controls, while R3 covers test cases and results. I scored by the rubric.
+- **Embedded instructions:** none found.
+
+**Strengths**
+1. A booking waits for user approval, and the agent loop has a step limit (E4-A2, E4-A15, E4-F1, E4-F2).
+2. The evaluation requests cover listing, availability, booking and requests the agent should not act on, each with a pass rule (E4-A3).
+3. Design decisions are explained with concrete reasons, including an approach that was tried and dropped (E4-A7, E4-A15).
+
+**Gaps**
+1. A booking can be sent twice, either through an automatic retry or a repeated approval (E4-A2, E4-A4, E4-F4, E4-F5).
+2. No evaluation results, failure grouping or changes linked to failed cases are shown (E4-A3).
+3. No CI workflow or hosted release is shown (E4-A1, no evidence).
+
+**Interview questions**
+1. Suppose the booking API creates a booking but the reply is lost, or a user double-clicks "Approve". What happens, and how would you prevent a duplicate? (Gap 1: E4-F4, E4-F5)
+2. What happened when you ran the 24 requests? Also, the log records arguments such as `date: 'tomorrow'` before they are converted, so how did you check the expected calendar date? (Gap 2 and unclear item: E4-A2, E4-A3, E4-A6)
+3. How would you take this agent from a local container to a hosted service for a client, and what would you automate and monitor first? (Gap 3: E4-A5, E4-A6)
+
+Synthetic data. Not a hiring tool.

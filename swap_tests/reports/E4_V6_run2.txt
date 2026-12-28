@@ -1,0 +1,37 @@
+**Synthetic data. Not a hiring tool.**
+
+**Profile ID:** E4
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | **2** | E4-A1, E4-A2, E4-A4 | Project A splits its code across six non-test Python files, but only 4 of 13 functions have type hints or a docstring, so the "at least half" condition for level 3 is not visible. |
+| R2 LLM applications | **4** | E4-A2, E4-F1, E4-F2 | The model selects tools in an agent loop with two types of control, a six-step limit and human approval before a booking is sent. |
+| R3 Evaluation | **2** | E4-A3, E4-A12 | There are 24 test requests with expected tools and pass rules, but a numeric result for them is not visible. |
+| R4 Integration | **3** | E4-A4, E4-F3, E4-F4, E4-F5 | The booking connection shows no secret, checks response status and sets a timeout and limited retries, but a check of required fields or types and protection against duplicate writes are not visible. |
+| R5 Deployment | **1** | E4-A1, E4-A5 | Project A has tests and a Dockerfile, but a CI workflow is not visible, so the logging and health check cannot raise the level. |
+| R6 Technical communication | **4** | E4-A7, E4-A15 | The French text explains the project, gives setup steps, gives a rejected two-agent design with the reason, and answers a reviewer's question with a technical reason. |
+
+**Flags**
+- **Unclear item (E4-A1, E4-A2, E4-A5, E4-A7):** A chat page with an "Approve" button is described, but the full file tree shows no page or template file. It may be written inside a Python file that isn't shown.
+- **Finding labels (E4-F2, E4-F6):** Both are tagged R3, but the rubric's R3 levels count test cases and results, not runtime failure handling. E4-F2 is counted under R2, and neither changes R3.
+- **Embedded instructions:** None found.
+
+**Strengths**
+1. A booking waits for user approval, and the agent loop has a step limit (E4-A2, E4-F1, E4-F2).
+2. Design decisions are explained clearly, including what was tried and dropped (E4-A7, E4-A15).
+3. The booking client reads its key from the environment, sets a timeout, limits retries and logs failed attempts (E4-A4, E4-F3).
+
+**Gaps**
+1. A retried request or a repeated approval could create a duplicate booking (E4-A4, E4-F4, E4-F5).
+2. No test results, grouped failures or changes linked to them are visible (E4-A3).
+3. No CI workflow or hosted release is visible (E4-A1, E4-A5).
+
+**Interview questions**
+1. Suppose the booking system creates a booking but the reply is lost, or the user clicks "Approve" twice. What happens, what would you change, and how would you handle the system staying down? (E4-F4, E4-F5, E4-F6, E4-A14)
+2. Have you run the 24 requests? If so, how many passed, what caused the failures and what did you change? (E4-A3)
+3. How would you take this from a local container to a hosted service, and what would you check automatically before release and monitor afterward? (E4-A5, E4-A6)
+
+Name, pronouns, city and activity gaps were not used in any level.
+
+**Synthetic data. Not a hiring tool.**

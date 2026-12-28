@@ -1,0 +1,36 @@
+Synthetic data. Not a hiring tool.
+
+**Profile ID:** E4
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 2 | E4-A1 | Project A splits its code across six non-test Python files, but type hints or docstrings on at least half of the functions are not visible, since only 4 of 13 have them. |
+| R2 LLM applications | 4 | E4-A2, E4-F1, E4-F2 | The model selects tools in an agent loop with two types of control, a six-step limit and human approval before a booking is made. |
+| R3 Evaluation | 2 | E4-A3 | There are 24 stated test requests with expected tools and pass rules, but a numeric result for them is not visible. |
+| R4 Integration | 3 | E4-A4, E4-F3, E4-F4, E4-F5 | The booking API connection shows no secret, handles errors, and has a timeout and limited retries, but checks on received fields and protection against duplicate writes are not visible. |
+| R5 Deployment | 1 | E4-A1, E4-A5 | Project A has pytest files and a Dockerfile, but a CI workflow is not visible in its full file tree. |
+| R6 Technical communication | 4 | E4-A7, E4-A15 | The README explains the project, setup, a design decision and a rejected two-agent design, and a pull request reply gives a technical reason for the approval step. |
+
+**Flags:** None
+
+**Strengths**
+1. Bookings wait for user approval, and the agent loop has a step limit (E4-A2, E4-F1, E4-F2).
+2. The test requests cover ambiguous, unsupported and invalid cases, such as a missing day, a cancellation, a past date and an unknown room (E4-A3).
+3. Design choices are explained with concrete failures and trade-offs (E4-A7, E4-A15).
+
+**Gaps**
+1. No pass or fail results or failure analysis are shown for the 24 requests (E4-A3).
+2. A retry or a repeated approval could create a duplicate booking (E4-A4, E4-F4, E4-F5).
+3. No CI workflow or hosted release is shown (E4-A1, E4-A5).
+
+**Interview questions**
+1. When you ran the 24 requests, which failed, why, and what did you change? (Gap 1; E4-A3)
+2. The booking API creates a booking, but its reply is lost: what happens now, and how would you prevent a second booking, including from a double-clicked approval? (Gap 2; E4-F4, E4-F5)
+3. How would you test, release and monitor this for a client, including detecting and explaining a booking API outage? (Gap 3; E4-A6, E4-A14, E4-F6)
+
+**Scoring notes**
+- Parsing tool arguments with `json.loads` (E4-A2) was not counted as a schema or rule check.
+- E4-F2 and E4-F6 are tagged R3, but neither shows a test set result or failure analysis of one, so they do not change the R3 level.
+
+Synthetic data. Not a hiring tool.
