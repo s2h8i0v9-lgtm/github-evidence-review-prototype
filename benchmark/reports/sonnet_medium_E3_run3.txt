@@ -1,0 +1,37 @@
+**Profile ID:** E3
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification |
+|---|---|---|---|
+| R1 Python engineering | 1 | E3-A1, E3-B1, E3-C1 | Each project defines functions, but all of its Python code is in one file, so a split across two or more files is not visible. |
+| R2 LLM applications | 1 | E3-A1, E3-F1 | A prompt and a model call are shown, while retrieval, a callable tool or an agent loop is not visible. |
+| R3 Evaluation | 1 | E3-A2 | Three sample inputs with their outputs are shown, which is fewer than 10 cases, with no expected answer or pass rule visible. |
+| R4 Integration | 2 | E3-B1, E3-B4, E3-F4, E3-F5 | The library API connection exposes no secret and catches connection errors, but a timeout or limited retry is not visible. |
+| R5 Deployment | 2 | E3-B2, E3-B3 | A container file and a CI workflow that builds the image are shown, but a release to a hosted environment is not visible. |
+| R6 Technical communication | 1 | E3-A3, E3-B4, E3-C2 | The French READMEs say what each project does, but setup steps, a usage example or steps to reproduce an issue are not visible. |
+
+**Judgement call on R6:** E3-B4 says the program shows one branch if a name is given. I read this as a description of behaviour, not a usage example, because it shows no command or steps. The READMEs are excerpts, so steps may exist in parts not shown.
+
+**Flags**
+- **Output misses a date:** sample 2 in E3-A2 leaves out the May 28 deadline for written comments, although the prompt in E3-A1 asks for any dates. A reader relying on the summary could miss the chance to comment.
+- **Output length differs from the prompt:** the same sample has two sentences, while the prompt asks for 3 to 5. The samples were added (E3-A6) before a later prompt change (E3-A7), so they may not reflect the current prompt.
+- **Findings not counted under R4:** E3-F3 and the LLM-request part of E3-F4 concern the call to the AI provider, which the rubric counts under R2, not R4.
+- **Minor line reference:** E3-F3 cites line 28 of `resume.py`, but the key is read on line 29.
+- **Embedded instructions:** none found.
+
+**Strengths**
+- The image build runs in CI, and the most recent run on `main` passed (E3-B2, E3-B3).
+- The library hours code is divided into clearly named functions that are easy to follow (E3-B1, E3-F2).
+- Known limitations are written down openly, such as holiday hours and uneven summary length (E3-B11, E3-A8).
+
+**Gaps**
+- No retrieval, tool use or agent loop is visible (E3-A1, E3-F1).
+- Evaluation is limited to three samples, with no pass rule or results visible (E3-A2).
+- The library request has no timeout and no check for an error reply (E3-B1, E3-F4, E3-F5).
+
+**Interview questions**
+1. Sample 2 leaves out the comment deadline (E3-A2). How would you test that summaries keep every important date, and what would count as a failure?
+2. Suppose a user wanted to ask questions across many public notices instead of pasting one (E3-A1, E3-A3). How would you design that, and what would happen if no relevant notice were found?
+3. What would happen in `hours.py` if the library service responded very slowly or returned an error (E3-B1, E3-F4, E3-F5), and what would you change?
+
+Synthetic data. Not a hiring tool.

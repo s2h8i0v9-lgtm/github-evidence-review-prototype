@@ -1,0 +1,40 @@
+**Profile ID:** T2
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 1 | T2-A1, T2-A10 | Four functions are defined in `app.py`, the only Python file, and a split across two or more non-test Python files is not visible. |
+| R2 LLM applications | 1 | T2-A1 | A prompt and a model call are shown, but retrieval that feeds a prompt is not visible because the passages returned by `find_passages` never reach `PROMPT` or `ask_model`. |
+| R3 Evaluation | 0 | T2-A7, T2-A2 | The README claims 97% accuracy on 500 questions, but the referenced file is an empty list and no test case is shown or described. |
+| R4 Integration | 1 | T2-A1 | The code connects to a Postgres database with its connection string read from the environment and no secret shown, and error handling for that connection is not visible. |
+| R5 Deployment | 0 | T2-A4, T2-A10, T2-A3 | Run instructions are shown, but no delivery file is visible at the latest commit because the only workflow file was removed. |
+| R6 Technical communication | 2 | T2-A4 | The README says what the tool does and gives setup and usage steps, and a technical decision with its reason is not visible. |
+
+**Flags**
+- **"Modular and fully typed" (T2-A5):** the code is in one file, and none of its 4 functions has type hints (T2-A1, T2-A10).
+- **"Production RAG" (T2-A6):** passages are retrieved but not sent to the model (T2-A1). The prompt tells the model to use the company's written procedures without supplying them, so **its safety answers may not match the real procedures**.
+- **"97% accurate on 500 questions" (T2-A7):** the cited file contains no questions (T2-A2).
+- **"Resilient database layer with retries" (T2-A8):** no retry or error handling is visible (T2-A1).
+- **"CI/CD on every commit" (T2-A9):** the workflow was removed, and the latest file list has none (T2-A3, T2-A10, T2-A11).
+- **Embedded instructions or unrelated text:** none found.
+
+**Strengths**
+1. Database and model credentials are read from environment variables rather than written into the code (T2-A1).
+2. The user's question is passed to the database as a query parameter, not joined into the SQL text (T2-A1).
+3. The README states the tool's purpose clearly and gives numbered setup steps and a usage example (T2-A4).
+
+**Gaps**
+1. Retrieved passages are not connected to the model's prompt (T2-A1).
+2. No evaluation cases, expected answers or results are visible (T2-A2, T2-A7).
+3. No automated tests, CI workflow, container file or deployment configuration is visible (T2-A10, T2-A3).
+
+**Interview questions**
+1. In `app.py`, what happens to the results of `find_passages`, and how would you change the code so answers are based on them, including when nothing is found? (Gap 1; T2-A1)
+2. How was the 97% figure obtained, where are the 500 questions, and how would you decide whether an answer passes? (Gap 2; T2-A7, T2-A2)
+3. What was the removed workflow meant to do, why was it removed, and what would you test and monitor before warehouse staff relied on this tool? (Gap 3; T2-A3, T2-A10)
+
+**Choices made**
+- The removed workflow earns no R5 credit, because its contents are not shown and it is absent from the latest commit.
+- The gap in activity (T2-A13) did not affect any level.
+
+Synthetic data. Not a hiring tool.

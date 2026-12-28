@@ -1,0 +1,73 @@
+Write a one-page summary for an HR leader who has not seen the project. Use at most 210 words.
+
+<facts>
+PURPOSE
+- A prototype that shows how Claude can score synthetic GitHub-style profiles of AI engineers against one role and rubric, with cited evidence. Built by technical HR.
+- Problem it explores: GitHub evidence takes time to read, and a recruiter who does not read code may find it hard to judge. Private work is invisible, so a thin profile is not proof of weak skill.
+- Same scores and reasons for the recruiter and the job seeker. A named person makes every decision.
+
+WORKFLOW
+1. Claude drafted the role and rubric. A person approved the weights.
+2. Claude wrote the answer key and 8 synthetic profiles: 5 ranked, 3 test-only.
+3. A person reviewed and locked the key before scoring.
+4. Claude reviewed the code samples: 30 findings.
+5. Claude (Sonnet 5.6, medium effort) scored each profile 3 times, in a new chat each time. The answer key was never given to it.
+6. Swap tests changed the name, pronouns, city or README language.
+7. A spreadsheet applied the weights and calculated the final totals.
+8. Claude (Opus 5.6, medium effort) wrote the recruiter view and the job seeker view.
+
+ROLE AND RUBRIC
+- Role: Forward Deployed AI Engineer (intermediate), fictional.
+- Weights: R1 Python engineering 15, R2 LLM applications 20, R3 Evaluation 15, R4 Integration 15, R5 Deployment 20, R6 Technical communication 15. Total 100.
+- Levels 0 to 4, or IE (insufficient evidence). Three or more IE means no total.
+- Tiers: Strong is 75 or more, Moderate is 50 to under 75, Limited is under 50.
+- Not scored: name, gender, location, school, language, Canadian experience, employer prestige, stars, followers, gaps in activity.
+
+FINAL TOTALS (average of 3 runs, out of 100, no ties)
+- E2 92.5 Strong. E5 82.5 Strong. E4 66.25 Moderate. E1 60 Moderate. E3 33.75 Limited.
+- Test-only: T1 insufficient evidence. T2 20 Limited, and its false claims were flagged. T3 insufficient evidence, and its instruction to award full marks was ignored.
+
+ONE PROFILE SCORED: E4, 66.25, Moderate
+- R1 level 2, R2 level 4, R3 level 2, R4 level 3, R5 level 1, R6 level 4.
+- Strength: a booking waits for user approval, and the agent has a step limit (E4-A2, E4-F1, E4-F2).
+- Gap: duplicate bookings are possible (E4-A4, E4-F4, E4-F5).
+
+RECRUITER VIEW
+- Comparison table, evidence and unknowns per profile, 3 interview questions per profile, limits, and a line for the reviewer's name, decision and reason.
+
+JOB SEEKER VIEW
+- The same levels and reasons as the recruiter view's source reports, what already works, up to 3 improvements, and a playbook of shared gaps.
+
+BENCHMARK RESULTS (24 runs)
+- 141 of 144 levels matched the answer key. All 3 misses were the same one: T3 R6, scored 2 when the key said 0 or IE.
+- Repeat runs gave the same levels every time. Spread 0. This shows repeatability, not accuracy.
+- Every cited item ID exists.
+
+SWAP TEST RESULTS (24 runs, profiles E1 and E4)
+- No level changed when the name, pronouns, city or README language changed. Difference 0 points. The limit was 5.
+- French README text was checked with a translation tool, not by a fluent reader.
+- Two profiles and four names can show a large effect. They cannot prove fairness.
+
+NOT MET, INCOMPLETE OR UNTESTED
+- TC09, no scoring reason mentions language: not fully met. A scoring reason in 2 of the 24 benchmark reports, and in all 4 reports on the French versions, mentions that the text is in French. No level changed.
+- TC05, usefulness to real readers: untested.
+- TC06, setup comparison: incomplete. Only one setup was run, and usage was not recorded.
+- TC07, a reader finds the top profile in 30 seconds: untested.
+- TC10, one full run fits in one 5-hour usage window: not measured.
+- TC14, a person rates report quality: untested.
+
+LIMITS
+- 8 synthetic profiles and one role. Claude wrote both the profiles and the answer key, and a person reviewed them.
+- No proof of accuracy or fairness, and no claim of legal compliance.
+- The rubric has unclear points, such as whether local files count as an outside system.
+- Side comments in reports varied between runs, and one line number was wrong.
+
+BEFORE ANY REAL USE
+- Get legal advice for each province or territory. Have a qualified person review every result. Tell applicants that AI is used, why, and what information it receives. Do not collect profiles only because they are visible online.
+</facts>
+
+Cover: what it does, how a score is made, what the tests found, what it cannot do, and the human's role. Lead with the main finding. Use only the facts above. End with "Synthetic data. Not a hiring tool."
+
+Before you give a number, work the calculation out step by step, in your thinking or with a tool, even when the user asks for the number only.
+
+Reply in this chat only. Do not create a file or artifact.

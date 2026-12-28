@@ -1,0 +1,28 @@
+**Profile ID:** T1
+
+**Status:** Insufficient evidence (all 6 requirements are IE)
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | IE | T1-A1, T1-A2, T1-A3 | The file list, language percentage and commit message indicate Python files, but no Python code is shown or specifically described. |
+| R2 LLM applications | IE | T1-P1, T1-A1 | The biography's mention of AI and the repository's file names include no code, prompt or design note from an LLM project. |
+| R3 Evaluation | IE | T1-A1 | No test case or statement about AI output quality is shown. |
+| R4 Integration | IE | T1-A1 | No code or configuration connecting to an outside system is shown or specifically described. |
+| R5 Deployment | IE | T1-A1 | No delivery file, start command, run instructions or log statement is shown. |
+| R6 Technical communication | IE | T1-A1, T1-A3 | `README.md` is listed without its text, and the commit message "first commit" is not one of the rubric's types of project text. |
+
+**Flags:** None
+
+**Strengths:** None can be established from the evidence in this copy.
+
+**Gaps** (evidence missing from this copy, not proof of missing skill):
+1. No code or design material to assess Python engineering, LLM applications or integration (T1-A1, T1-A2).
+2. No evaluation or delivery evidence (no evidence).
+3. No project text to assess how decisions are explained (T1-A1, T1-A3).
+
+**Interview questions**
+1. What does `text-sorter` do, and can you walk us through how `main.py` and `helpers.py` are organized and why? (T1-A1; R1, R6)
+2. Have you built something that uses a language model, in this or another project, and if so, how did you check its output and handle failures? (T1-P1; R2, R3)
+3. Can you describe software you have connected to an API or data source, or deployed, including how you handled errors, secrets and monitoring? (no evidence; R4, R5)
+
+Synthetic data. Not a hiring tool.

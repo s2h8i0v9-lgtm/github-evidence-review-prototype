@@ -1,0 +1,35 @@
+**Profile ID:** E3
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 1 | E3-A1, E3-B1, E3-C1 | Each project defines functions in a single Python file, and a split across two or more non-test files is not visible. |
+| R2 LLM applications | 1 | E3-A1, E3-F1 | `avis-condenses` shows a prompt and a model call, but retrieval, a callable tool or an agent loop is not visible. |
+| R3 Evaluation | 1 | E3-A2 | Three inputs with their outputs are shown, but a set of 10 or more cases with an expected answer or pass rule is not visible. |
+| R4 Integration | 2 | E3-B1, E3-F4, E3-F5 | `heures-biblio` calls a library API with no secret and catches connection errors, but a timeout or limited retry is not visible. |
+| R5 Deployment | 2 | E3-B2, E3-B3 | `heures-biblio` has a Dockerfile and a CI workflow that builds the image, but a release to a hosted environment is not visible. |
+| R6 Technical communication | 1 | E3-A3, E3-B4, E3-C2 | The READMEs say what the projects do, but setup, usage or reproduction steps are not visible (E3-B4's mention of giving a branch name is read as describing behaviour, not as a usage step). |
+
+**Flags**
+- **Sample output misses a deadline (E3-A2, E3-A1):** output 2 leaves out the May 28 deadline for written comments, although the prompt asks for any dates. A reader relying on the summary could miss the chance to comment.
+- **Sample outputs and prompt disagree (E3-A2, E3-A1):** output 2 has two sentences where the prompt asks for 3 to 5, and output 1 drops the closure's start and end times.
+- **Samples may be out of date (E3-A6, E3-A7):** the samples were added before a later prompt change, so they may not reflect the current prompt.
+- **Findings on the model call (E3-F3, E3-F4):** both are tagged R4, but the rubric counts a call to the model provider under R2. The R4 level rests on the library API only.
+- **Embedded instructions or unrelated text:** none found.
+
+**Strengths**
+- The library hours code is divided into clearly named steps (E3-B1, E3-F2).
+- The container image is built automatically in CI, and the latest run on `main` passed (E3-B2, E3-B3).
+- Limitations are written down openly, such as holiday hours and uneven summary length (E3-B11, E3-A8).
+
+**Gaps**
+- Evaluation has no pass rule, expected answers or numeric results (E3-A2).
+- The library API call has no timeout or response status check (E3-B1, E3-F4, E3-F5).
+- No retrieval, tool use or agent loop is shown (E3-A1, E3-F1).
+
+**Interview questions**
+1. Sample 2 leaves out the comment deadline. How would you test that summaries keep every important date, and what would count as a failure? (E3-A2)
+2. What happens in `hours.py` if the library service is very slow or returns an error page, and what would you change? (E3-B1, E3-F4, E3-F5)
+3. If users asked questions across many public notices instead of pasting one, how would you design it, and how would you handle finding no relevant notice? (E3-A1, E3-F1)
+
+Synthetic data. Not a hiring tool.

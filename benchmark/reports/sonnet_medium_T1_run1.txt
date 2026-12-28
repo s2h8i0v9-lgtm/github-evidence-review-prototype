@@ -1,0 +1,29 @@
+**Synthetic data. Not a hiring tool.**
+
+**Profile ID:** T1
+**Status:** Insufficient evidence (all six requirements are IE)
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | IE | T1-A1, T1-A2, T1-A3 | The file list, language label and commit message show or specifically describe no Python code. |
+| R2 LLM applications | IE | T1-P1, T1-A1 | The biography mentions AI in general terms, but no code, prompt or design note from an LLM project is shown. |
+| R3 Evaluation | IE | T1-A1 | No test case or statement about AI output quality is shown. |
+| R4 Integration | IE | T1-A1 | No connection code or configuration is shown or specifically described. |
+| R5 Deployment | IE | T1-A1, T1-A3 | No delivery file, start command, run instructions or log statement is shown. |
+| R6 Technical communication | IE | T1-A1, T1-A3 | The README's text is not included, and the commit message is not README, documentation, issue or pull request text. |
+
+For IE results, the IDs list items that were considered but do not count as evidence. IE does not mean a low level or a lack of skill.
+
+**Flags:** None
+
+**Strengths:** None can be identified from the evidence in this copy.
+
+**Gaps** (missing evidence, not demonstrated weaknesses):
+1. No Python code or LLM project content to assess R1 and R2 (T1-A1, T1-A2).
+2. No material on evaluation, integration or deployment to assess R3 to R5 (no evidence).
+3. No project text to assess R6, although a README file is listed (T1-A1).
+
+**Interview questions:**
+1. Can you walk us through the code in `text-sorter`, or another Python project you can share, including how you organized it and whether it uses a language model (T1-A1, T1-A2)?
+2. Tell us about a time you checked whether a program or AI system gave correct output: what inputs did you try, what did you expect, and what did you change afterwards (no evidence)?
+3. How have you run software or connected it to an API or data source, and how did you handle credentials and failures (no evidence)?

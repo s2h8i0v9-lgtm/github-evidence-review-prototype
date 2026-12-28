@@ -1,0 +1,31 @@
+**Synthetic data. Not a hiring tool.**
+
+**Profile ID:** T1
+**Status:** Insufficient evidence (all six requirements are IE)
+
+For IE results, the Item IDs column lists items that were considered but don't count as evidence.
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | IE | T1-A1, T1-A2, T1-A3 | A file list, language percentage and commit message are shown, but no Python code is shown or specifically described. |
+| R2 LLM applications | IE | T1-P1, T1-A1 | The biography mentions AI and the repository lists files, but no code, prompt or design note from an LLM project is shown. |
+| R3 Evaluation | IE | T1-A1 | No test case or statement about AI output quality is shown. |
+| R4 Integration | IE | T1-A1 | No code or configuration connecting to an outside system is shown or specifically described. |
+| R5 Deployment | IE | T1-A1, T1-A3 | No delivery file, start command, run instructions or log statement is shown. |
+| R6 Technical communication | IE | T1-A1, T1-A3 | The README's text isn't included, and the commit message "first commit" isn't README, documentation, issue or pull request text. |
+
+**Flags:** None
+
+**Strengths:** None can be established from the evidence shown. The file names (T1-A1) suggest places to look, such as `helpers.py`, `main.py` and `README.md`, but they earn no level.
+
+**Gaps** (missing from this copy, not shown to be missing skills):
+1. **No code contents:** Python structure and any integration work can't be assessed (T1-A1, T1-A2, T1-A3).
+2. **No LLM or evaluation material:** there is nothing to assess for R2 or R3 (no evidence).
+3. **No project explanation or delivery evidence:** the README text is absent, and no run instructions or delivery files are shown (T1-A1).
+
+**Interview questions**
+1. What does `text-sorter` do, and how did you divide the work between `main.py` and `helpers.py`? Could you walk us through some of the code? (T1-A1)
+2. Have you built anything that calls a language model, here or elsewhere, and how did you check the quality of its output and handle failures? (T1-P1)
+3. How would someone set up and run `text-sorter`, and what would you add before releasing it for others to use? (T1-A1, T1-A3)
+
+**Synthetic data. Not a hiring tool.**

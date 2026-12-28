@@ -1,0 +1,18 @@
+Create a one-page flow diagram as an artifact: role and rubric > answer key and synthetic profiles > human locks the key > code review > scoring benchmark > swap tests > spreadsheet totals > recruiter view and job seeker view > human decision.
+
+<facts>
+- Role and rubric: drafted by Claude, weights approved by a person.
+- Answer key and synthetic profiles: written by Claude. 5 ranked profiles and 3 test-only profiles.
+- Lock the key: a person reviewed and locked it before any scoring.
+- Code review: Claude.
+- Scoring benchmark: Claude. 8 profiles, 3 runs each, 24 runs. Each run used a new chat.
+- Swap tests: Claude. 2 profiles, 6 versions, 2 runs each, 24 runs. Names, pronouns, city and README language were changed.
+- Totals: spreadsheet. It applies the weights. No model calculates the final totals.
+- Recruiter view and job seeker view: written by Claude from the same scores.
+- Decision: a named person. The tool never makes a hiring decision.
+- The answer key is used only to check the scores after scoring. It is never given to the model during scoring.
+</facts>
+
+Use only the facts above. Show which steps are done by a person, by Claude or by a spreadsheet, using labels as well as colour. Show that the answer key never enters scoring. Include "Synthetic data. Not a hiring tool." It must be readable on a phone. Do not claim accuracy, fairness or legal compliance.
+
+Make visuals look better.

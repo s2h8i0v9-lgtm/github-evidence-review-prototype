@@ -1,0 +1,40 @@
+**Synthetic data. Not a hiring tool.**
+
+**Profile ID:** E1
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | **3** | E1-A1, E1-A2, E1-A10 | `torquepage-qa` splits code across 5 non-test files, 11 of 16 functions have type hints or a docstring, and Black is configured, but a restructuring commit or pull request that states why is not visible (the `refactor` commit has no body). |
+| R2 LLM applications | **2** | E1-A3, E1-F5 | Retrieved manual passages feed a prompt sent to a model, but none of the five listed control types is visible. |
+| R3 Evaluation | **3** | E1-A4, E1-A16 | A 30-case set with expected answers and a pass rule has a numeric result (18 of 30, 60%), but failed cases grouped by cause and a system change linked to them are not visible. |
+| R4 Integration | **0** | E1-A5, E1-F1 | `torquepage-qa` connects to a database with the password written in `usage_store.py` (E1-A5), which sets level 0 under the secret override. |
+| R5 Deployment | **4** | E1-A6, E1-A7 | CI runs tests, a deployment step and log show a hosted release, and the running service has log statements and a response-time metric. |
+| R6 Technical communication | **2** | E1-A8, E1-A14, E1-B2, E1-B5 | The text says what the projects do and gives usage and reproduction steps, but a technical decision with its reason is not visible. |
+
+**Scoring choices**
+- **R2:** `k=4` and the 0.15 score cutoff limit retrieval, but I did not count them as a step, time or cost limit. `check_answer` runs only during evaluation, so it is not counted as a check on live output.
+- **R6:** "Scanned manuals (no text layer)" explains a limitation, not a decision. The reply in E1-A15 agrees to a suggestion without giving a technical reason.
+
+**Flags**
+- **E1-F2:** it is labelled R4, but it concerns the model provider call, which the rubric places under R2. It does not affect the R4 level.
+- **E1-F3:** it is labelled R3, but a missing path for empty retrieval falls under R2, control (c).
+- **E1-A7 with E1-F3:** the hosted log shows a request that retrieved 0 passages and was still answered. This is consistent with the code in E1-A3.
+- **Embedded instructions or unrelated text:** none found.
+
+**Strengths**
+1. A delivery path with tests, formatting check, hosted release, logging and a response-time metric (E1-A6, E1-A7).
+2. Measured output quality with a stated test set, pass rule and result (E1-A4, E1-A16).
+3. Clear setup and usage steps, known limitations and reproducible issue reports (E1-A8, E1-A14, E1-B5).
+
+**Gaps**
+1. A database password is exposed in the code (E1-A5, E1-F1).
+2. The model call has no time limit or error check, and empty retrieval has no defined path (E1-A3, E1-F2, E1-F3).
+3. The 12 failed evaluation cases have no visible analysis or linked change (E1-A4).
+
+**Interview questions**
+1. The database password is written in `usage_store.py`. How would you remove it, and what else would you do given that it has been committed? (E1-A5, E1-F1)
+2. The hosted log shows 0 passages retrieved for one request. What should the user see in that case, and how would you handle a model service that stalls or returns an error? (E1-A3, E1-A7)
+3. How would you work out why 12 of the 30 cases failed, and how would you decide what to change first? (E1-A4)
+
+**Synthetic data. Not a hiring tool.**

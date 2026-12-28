@@ -1,0 +1,33 @@
+**Profile ID:** E2
+
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 4 | E2-A1, E2-A2, E2-A3 | clausewren-search splits its code across seven non-test files with type hints or docstrings on 14 of 18 functions, configures ruff, and has a commit that restructures code and states why. |
+| R2 LLM applications | 4 | E2-A4, E2-A10, E2-F1, E2-F2 | Retrieved clauses feed a model prompt, with two types of control shown: a defined path when retrieval returns nothing and source passages returned with answers. |
+| R3 Evaluation | 3 | E2-A5 | A 40-case test set with expected clauses and a pass rule has a numeric result (34 of 40), but failed cases listed or grouped by cause, and a change linked to them, are not visible. |
+| R4 Integration | 3 | E2-B1, E2-B4, E2-F3, E2-F4 | custledger-pull reads its key from the environment, checks response status, catches request errors and uses a timeout with limited retries, but a required-field or type check and duplicate-write protection are not visible. |
+| R5 Deployment | 4 | E2-A6, E2-A7, E2-A10, E2-A13 | clausewren-search has CI that runs tests, a deploy step and log showing a hosted release, log statements in the code and a health check. |
+| R6 Technical communication | 4 | E2-A8, E2-A9 | The README explains the project, gives setup steps and decisions with reasons, including a rejected alternative, and a review reply answers a question with a technical reason. |
+
+**Flags:** None
+
+**Strengths**
+1. **Empty retrieval is handled deliberately:** the model is not called, a test covers this, and the reason is explained (E2-A4, E2-A9, E2-A10, E2-F2).
+2. **A visible path from change to running service:** linting and tests in CI, a hosted release, and a health check that the deploy script waits for (E2-A6, E2-A13, E2-A15).
+3. **Decisions are explained with trade-offs:** hybrid search and splitting on clause headings are both tied to concrete contract problems (E2-A8, E2-A11).
+
+**Gaps**
+1. **Cited clauses are not checked:** nothing confirms that the number in the answer matches a retrieved clause (E2-A4, E2-F5).
+2. **Evaluation failures are not analyzed:** the six failed cases are not listed or grouped, and the pass rule checks the cited clause number, not whether the answer itself is correct (E2-A5).
+3. **Customer records are not validated:** a record missing an expected field would stop the import partway (E2-B1, E2-F6).
+
+**Interview questions**
+1. What caused the six failed cases, what would you change first, and was the 34 of 40 result produced with the current version of the system? (Gap 2; E2-A5)
+2. If the model cites a clause that was not retrieved, or gives no number, what should the user see, and how would you implement that? (Gap 1; E2-F5)
+3. If one customer record has no billing section, should the export skip it, fill a blank or stop, and how would the person running the report find out? (Gap 3; E2-F6)
+
+**Choice made:** I used the code review findings as citable evidence. They assign no levels, so I did not treat them as an answer key.
+
+Synthetic data. Not a hiring tool.

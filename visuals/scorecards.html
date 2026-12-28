@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI engineer profile comparison</title>
+<meta name="claude:search" content="Interactive view of the visible evidence in five synthetic AI engineer profiles, E1 to E5, on six skills, with no overall score or ranking. Synthetic data, not a hiring tool.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#eaf7fc);--soft:light-dark(#3b5764,#a9c6d2);--panel:light-dark(#fff,#0c3140);--line:light-dark(#b5d2dd,#28566a);--hero:light-dark(#06222e,#0c3a4d);--pink:light-dark(#e0186a,#ff5c9b);
+--l1:light-dark(#d5ebf3,#17485c);--l2:light-dark(#93c6d9,#2b6a83);--l3:light-dark(#246a84,#8fcbe0);--l4:light-dark(#06222e,#eaf7fc);--t2:light-dark(#06222e,#fff);--t3:light-dark(#fff,#06222e);--t4:light-dark(#fff,#06222e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,36px)}p{margin:0}
+.band{padding:clamp(28px,4vw,56px) max(16px,calc((100% - 1200px)/2))}
+.lede{color:var(--soft);max-width:66ch;margin:10px 0 22px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px;border-radius:4px}
+a{color:inherit;text-underline-offset:3px}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--soft);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}
+.radar{display:block;width:100%;height:auto}.radar text{font:600 14px Inter,system-ui,sans-serif;fill:currentColor}.radar .tick{font-size:11px;font-weight:500}
+.nb{white-space:nowrap}.lab{font-weight:600;font-size:14px}
+@media(max-width:760px){.radar text{font-size:16px}.radar .tick{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.skip{position:absolute;left:16px;top:-80px;z-index:9;background:var(--panel);padding:10px 14px}.skip:focus{top:8px}
+.notice{position:sticky;top:0;z-index:5;background:var(--pink);color:light-dark(#fff,#06222e);font-weight:700;text-align:center;padding:9px 16px;font-size:16px;line-height:1.35}
+.hero{background:var(--hero);color:#fff;--pink:#ff5c9b;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 56px;align-items:center}
+.hero h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05}
+.hero dl{margin:26px 0 0;display:grid;gap:18px}.hero dt{font-weight:600;font-size:15px;color:#a9d5e6}.hero dd{margin:2px 0 0;max-width:52ch}.hero .gap dd{font-size:clamp(19px,2.1vw,23px);line-height:1.35;font-weight:500}
+.hero .radar{max-width:480px;margin:auto}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero .radar{max-width:350px}}
+</style>
+<a class="skip" href="#table">Skip to the comparison table</a>
+<p class="notice" role="note">Synthetic data. Not a hiring tool.</p>
+<main>
+<section class="band hero" aria-labelledby="h1">
+<div><h1 id="h1">Each level points to a question worth asking</h1>
+<dl><div class="gap"><dt>What this shows</dt><dd>The visible evidence for six skills in five synthetic profiles. There is no overall score and no ranking.</dd></div>
+<div><dt>How to use it</dt><dd>Find a low level, open the evidence, then ask the engineer about it. Pictured: profile E1.</dd></div>
+<div><dt>Example from E1</dt><dd>A database password is written in the code (<span class="nb">E1-A5</span>, <span class="nb">E1-F1</span>). A question to ask: how would you replace it in the running service?</dd></div></dl></div>
+<div id="heroRadar"></div>
+</section>
+
+<style>
+.focus{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.focus button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+#sum{min-height:3.1em;margin-bottom:12px;max-width:75ch}
+.tbl{background:var(--panel);border-radius:14px;padding:6px 18px 10px}
+table{border-collapse:collapse;width:100%}th,td{padding:10px 5px;text-align:left;border-top:1px solid var(--line);vertical-align:middle}thead th{border:0;font-size:13px;line-height:1.3;vertical-align:bottom;font-weight:600}thead .w{display:block;font-weight:400;color:var(--soft)}
+.name{font-size:22px;font-family:"Space Grotesk",Inter,sans-serif}.name a{display:inline-block;padding:6px 4px 6px 0}
+.tot{width:17%;font-variant-numeric:tabular-nums}.tot b{font-size:20px}.bar{display:block;height:7px;border-radius:4px;background:var(--l1);margin-top:3px;max-width:150px}.bar i{display:block;height:100%;border-radius:4px;background:var(--pink)}
+.lv{width:14%}.chip{display:grid;place-items:center;height:40px;border-radius:7px;font-weight:700;font-size:17px;border:1.5px solid transparent;font-variant-numeric:tabular-nums}
+.c0{background:transparent;border-color:var(--ink)}.c1{background:var(--l1)}.c2{background:var(--l2);color:var(--t2)}.c3{background:var(--l3);color:var(--t3)}.c4{background:var(--l4);color:var(--t4)}
+.cIE{border:2px dashed var(--ink);background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 8px)}.cIE span{background:var(--panel);padding:0 5px;border-radius:3px}
+.k{display:none}.on .chip{outline:3px solid var(--pink);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:10px 22px;margin:18px 0 0;padding:0;list-style:none;font-size:15px}.key li{display:flex;align-items:center;gap:9px}.key .chip{width:44px;height:32px;flex:none;font-size:15px}
+.ie{margin-top:14px;max-width:75ch;font-size:15px}
+@media(max-width:760px){.tbl{padding:4px 14px}.tbl table,.tbl tbody{display:block}.tbl thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tbl tbody tr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px 5px;padding:14px 0;border-top:1px solid var(--line)}.tbl tbody tr:first-child{border:0}
+.tbl tbody th,.tbl tbody td{border:0;padding:0;width:auto;align-self:center}.rank{grid-column:span 2}.name{grid-column:span 12}.tier{grid-column:span 4}.tot{grid-column:span 4}.lv{grid-column:span 2}.spr{grid-column:span 12;font-size:14px;color:var(--soft)}
+.k{display:block;font-size:13px;text-align:center;color:var(--soft)}.spr .k{display:inline}}
+</style>
+<section class="band" id="table" aria-labelledby="h2t">
+<h2 id="h2t">All five profiles, in ID order</h2>
+<p class="lede">Levels run from 0 to 4 and were the same in all 3 runs. They describe the visible evidence for each skill, not the person.</p>
+<p class="lab" id="fl">Focus on one requirement</p>
+<div class="focus" role="group" aria-labelledby="fl" id="focus"></div>
+<p id="sum" role="status"></p>
+<div class="tbl"><table role="table" aria-labelledby="h2t"><thead role="rowgroup"><tr role="row" id="head"></tr></thead><tbody role="rowgroup" id="rows"></tbody></table></div>
+<ul class="key" aria-label="Key to levels"><li><span class="chip c4" aria-hidden="true">4</span>Highest level</li><li><span class="chip c0" aria-hidden="true">0</span>Scored, at the lowest level</li><li><span class="chip cIE" aria-hidden="true"><span>IE</span></span>Insufficient evidence, not scored</li></ul>
+<p class="ie"><b id="ieNote"></b> IE is not a zero. On a radar chart, an IE requirement gets a dashed spoke marked IE, no point, and a break in the outline.</p>
+</section>
+
+<style>
+#compare{background:light-dark(#c3e3ee,#0a2b39)}
+.pick{display:flex;flex-wrap:wrap;gap:12px 20px;margin:0 0 20px}.pick label{display:grid;gap:4px;font-weight:600;font-size:15px}.pick select{min-width:200px;font-size:16px;font-weight:500}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px 48px;align-items:center}
+.duo th,.duo td{border-color:light-dark(#8fbccc,#28566a);padding:9px 6px}.duo thead th{font-size:16px}.duo td{font-variant-numeric:tabular-nums}.duo .n{font-weight:700;font-size:18px}.duo tbody th{font-weight:500}
+.sw{display:inline-block;vertical-align:middle;margin-right:7px}
+.gaps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;margin-top:24px}.gaps h3{font-size:19px;margin-bottom:5px}
+@media(max-width:760px){.duo,.gaps{grid-template-columns:minmax(0,1fr)}.duo .radar{max-width:360px;margin:auto}.pick label{flex:1 1 130px}.pick select{min-width:0;width:100%}.duo table{font-size:15px}}
+</style>
+<section class="band" id="compare" aria-labelledby="h2c">
+<h2 id="h2c">See two profiles side by side</h2>
+<p class="lede">Choose any pair. The solid line with round points is the first profile. The dashed line with square points is the second.</p>
+<div class="pick"><label for="pa">First profile<select id="pa"></select></label><label for="pb">Second profile<select id="pb"></select></label></div>
+<p class="vh" role="status" id="say"></p>
+<div class="duo"><div id="duoRadar"></div><table><caption class="vh">Levels for the two chosen profiles</caption><thead><tr id="dh"></tr></thead><tbody id="db"></tbody></table></div>
+<div class="gaps" id="dg"></div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:22px}
+.card{background:var(--panel);border-radius:14px;padding:clamp(18px,2.4vw,28px)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.top h3{font-size:34px}.top .big{font-size:34px}.top small{font:500 15px Inter,sans-serif;color:var(--soft)}
+.meta{color:var(--soft);font-size:15px;margin-top:4px}
+.card .radar{max-width:350px;margin:6px auto 4px}
+.lev{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}.lev li{display:flex;justify-content:space-between;gap:8px;padding:7px 4px;border-top:1px solid var(--line);font-size:15px;line-height:1.35}.lev b{flex:none;max-width:55%;text-align:right}.lev .on{background:var(--l1);box-shadow:0 0 0 2px var(--pink);border-radius:4px}
+.card dl{margin:0;display:grid;gap:14px}.card dt{font-weight:700;font-size:15px}.card dd{margin:2px 0 0;line-height:1.5}
+.card:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:40px;align-items:center}.card:first-child .radar{max-width:420px}
+@media(max-width:760px){.cards,.card:first-child{grid-template-columns:minmax(0,1fr)}}@media(max-width:460px){.lev{grid-template-columns:minmax(0,1fr)}}
+.read{background:var(--hero);color:#fff;--pink:#ff5c9b}.read ul{margin:18px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 40px}.read b{display:block;font-size:17px}
+</style>
+<section class="band" id="cards" aria-labelledby="h2s">
+<h2 id="h2s">Scorecards</h2>
+<p class="lede" style="margin-bottom:0">Every radar uses the same fixed scale, with 0 at the centre and 4 at the edge. Codes in brackets, such as E2-A4, cite the evidence.</p>
+<div class="cards" id="list"></div>
+</section>
+<section class="band read" aria-labelledby="h2r"><h2 id="h2r">How to read these scores</h2>
+<ul><li><b>Levels</b>0 to 4 for each skill, using written rules. A level describes what the profile shows, not what the person can do.</li>
+<li><b>Repeat runs</b>All 3 runs gave the same levels. That shows repeatability, not accuracy.</li>
+<li><b>Missing work</b>Private and employer work is not visible here. A low level is a reason to ask, not a reason to turn anyone down.</li>
+<li><b>Decisions</b>This page does not rank or recommend anyone. The design leaves decisions to a named person.</li></ul></section>
+</main>
+<script>
+{
+const R=[['R1','Python engineering',15],['R2','LLM applications',20],['R3','Evaluation',15],['R4','Integration',15],['R5','Deployment',20],['R6','Technical communication',15]];
+// A level is 0 to 4, or 'IE' for insufficient evidence.
+const P=[
+{id:'E2',lv:[4,4,3,3,4,4],up:'When the search finds nothing, the model is not called; this is tested and explained (E2-A4, E2-A9, E2-A10, E2-F2)',gap:'Nothing confirms that the clause number in an answer matches a retrieved clause (E2-A4, E2-F5)'},
+{id:'E5',lv:[3,3,4,4,3,3],up:'Quality testing runs from a defined test set to failure analysis, a change and a rerun (E5-A3, E5-A4, E5-A5)',gap:'The agent has no step, time or cost limit, and no path for a failed tool call (E5-A1, E5-F5, E5-F6)'},
+{id:'E4',lv:[2,4,2,3,1,4],up:'A booking waits for user approval, and the agent has a step limit (E4-A2, E4-F1, E4-F2)',gap:'Duplicate bookings are possible (E4-A4, E4-F4, E4-F5)'},
+{id:'E1',lv:[3,2,3,0,4,2],up:'Tests lead to a hosted release, with logging and a response-time metric (E1-A6, E1-A7)',gap:'A database password is written in the code (E1-A5, E1-F1)'},
+{id:'E3',lv:[1,1,1,2,2,1],up:'The library project has a container file, and an automated build passed (E3-B2, E3-B3)',gap:'No expected answers, pass rules or recorded results are visible (E3-A2)'}
+].sort((a,b)=>a.id.localeCompare(b.id));
+const cite=t=>t.replace(/E\d-[A-Z]\d+/g,'<span class="nb">$&</span>');
+const $=i=>document.getElementById(i),ie=v=>v==='IE',by=id=>P.find(p=>p.id===id);
+const words=v=>ie(v)?'Insufficient evidence':`${v} of 4`;
+const spoken=p=>`${p.id}: `+R.map((r,i)=>`${r[0]} ${r[1]}, ${ie(p.lv[i])?'insufficient evidence':p.lv[i]}`).join('; ');
+
+function radar(ps,hi=-1){
+  const C=160,D=140,S=104,at=(i,l)=>{const a=-Math.PI/2+i*Math.PI/3;return[C+Math.cos(a)*S*l/4,D+Math.sin(a)*S*l/4]};
+  const pts=l=>R.map((_,i)=>at(i,l).map(n=>n.toFixed(1)).join()).join(' ');
+  let g=[4,3,2,1].map(l=>`<polygon points="${pts(l)}" fill="${l===4?'currentColor':'none'}" fill-opacity=".05" stroke="currentColor" stroke-opacity="${l===4?.55:.25}"/>`).join('');
+  R.forEach((r,i)=>{const[x,y]=at(i,4),no=ps.some(p=>ie(p.lv[i])),on=i===hi;
+    g+=`<line x1="${C}" y1="${D}" x2="${x}" y2="${y}" stroke="currentColor" stroke-opacity="${no||on?1:.25}" stroke-width="${on?3:no?2:1}" ${no?'stroke-dasharray="3 6"':''}/>`});
+  ps.forEach((p,k)=>{const c=k?'currentColor':'var(--pink)',d=k?'stroke-dasharray="7 5"':'';
+    if(!p.lv.some(ie))g+=`<polygon points="${p.lv.map((v,i)=>at(i,v).join()).join(' ')}" fill="${c}" fill-opacity="${k?0:.24}" stroke="${c}" stroke-width="3" stroke-linejoin="round" ${d}/>`;
+    else p.lv.forEach((v,i)=>{const j=(i+1)%6,w=p.lv[j];if(!ie(v)&&!ie(w)){const[a,b]=at(i,v),[e,f]=at(j,w);g+=`<line x1="${a}" y1="${b}" x2="${e}" y2="${f}" stroke="${c}" stroke-width="3" ${d}/>`}});
+    p.lv.forEach((v,i)=>{if(ie(v))return;const[x,y]=at(i,v);g+=k?`<rect x="${x-4.5}" y="${y-4.5}" width="9" height="9" fill="currentColor"/>`:`<circle cx="${x}" cy="${y}" r="6" fill="${c}"/>`})});
+  g+=[0,1,2,3,4].map(l=>`<text class="tick" x="${C+7}" y="${D-S*l/4+(l===4?13:l?4:-3)}" opacity=".85">${l}</text>`).join('');
+  R.forEach((r,i)=>{const[x,y]=at(i,4.6),an=i%3===0?'middle':i<3?'start':'end',vs=ps.map(p=>p.lv[i]).join(' vs ');
+    g+=`<text x="${i%3===0?C:x}" y="${i===0?y+4:i===3?y+9:y+5}" text-anchor="${an}">${r[0]}: ${vs}</text>`});
+  return `<svg class="radar" viewBox="${ps.length>1?"-30 0 380 280":"2 0 316 280"}" role="img" aria-label="Radar chart, scale 0 to 4. ${ps.map(spoken).join('. ')}">${g}</svg>`;
+}
+
+const s={req:-1,a:P[0].id,b:P[1].id};
+$('heroRadar').innerHTML=radar([P[0]]);
+$('head').innerHTML=['Profile'].map(t=>`<th role="columnheader" scope="col">${t}</th>`).join('')+R.map(r=>`<th role="columnheader" scope="col">${r[0]} ${r[1]}</th>`).join('');
+const nIE=P.flatMap(p=>p.lv).filter(ie).length;
+$('ieNote').textContent=nIE?`${nIE} score${nIE>1?'s are':' is'} marked IE in this data.`:'No requirement is marked IE in this data.';
+$('focus').innerHTML=[['All','requirements'],...R].map((r,i)=>`<button type="button" data-i="${i-1}">${r[0]} ${r[1]}</button>`).join('');
+$('pa').innerHTML=$('pb').innerHTML=P.map(p=>`<option value="${p.id}">${p.id}</option>`).join('');
+
+function one(){
+  const h=s.req,cl=i=>h<0?'':i===h?' on':'';
+  document.querySelectorAll('#focus button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===h));
+  $('rows').innerHTML=P.map(p=>`<tr role="row"><th role="rowheader" scope="row" class="name"><a href="#${p.id}" aria-label="${p.id}, go to scorecard">${p.id}</a></th>${p.lv.map((v,i)=>`<td role="cell" class="lv${cl(i)}"><span class="k" aria-hidden="true">${R[i][0]}</span><span class="chip c${v}">${ie(v)?'<span aria-hidden="true">IE</span><span class="vh">Insufficient evidence</span>':v}</span></td>`).join('')}</tr>`).join('');
+  if(h<0)$('sum').textContent='Showing all six requirements. Choose one to highlight it in the table and on every scorecard.';
+  else{const g=[4,3,2,1,0,'IE'].map(v=>[v,P.filter(p=>p.lv[h]===v).map(p=>p.id)]).filter(x=>x[1].length);
+    $('sum').textContent=`${R[h][0]} ${R[h][1]}. `+g.map(([v,n])=>`${ie(v)?'Insufficient evidence':'Level '+v}: ${n.join(', ')}`).join('. ')+'.'}
+  $('list').innerHTML=P.map(p=>`<article class="card" id="${p.id}" tabindex="-1" aria-labelledby="t${p.id}"><div><div class="top"><h3 id="t${p.id}">${p.id}</h3></div>${radar([p],h)}</div><div><ul class="lev" aria-label="Levels for ${p.id}">${R.map((r,i)=>`<li class="${i===h?'on':''}"><span>${r[0]} ${r[1]}</span> <b>${words(p.lv[i])}</b></li>`).join('')}</ul><dl><div><dt>Main gap</dt><dd>${cite(p.gap)}</dd></div><div><dt>Top strength</dt><dd>${cite(p.up)}</dd></div></dl></div></article>`).join('');
+}
+function two(){
+  const a=by(s.a),b=by(s.b);$('pa').value=s.a;$('pb').value=s.b;
+  const sw=k=>`<svg class="sw" width="30" height="12" aria-hidden="true"><path d="M0 6H30" stroke="${k?'currentColor':'var(--pink)'}" stroke-width="3" ${k?'stroke-dasharray="6 4"':''}/>${k?'<rect x="10.5" y="1.5" width="9" height="9" fill="currentColor"/>':'<circle cx="15" cy="6" r="5.5" fill="var(--pink)"/>'}</svg>`;
+  $('duoRadar').innerHTML=radar([a,b],s.req);
+  $('dh').innerHTML=`<th scope="col">Requirement</th><th scope="col">${sw(0)}${a.id}</th><th scope="col">${sw(1)}${b.id}</th>`;
+  $('db').innerHTML=R.map((r,i)=>`<tr><th scope="row">${r[0]} ${r[1]}</th><td class="n">${ie(a.lv[i])?'<abbr title="Insufficient evidence">IE</abbr>':a.lv[i]}</td><td class="n">${ie(b.lv[i])?'<abbr title="Insufficient evidence">IE</abbr>':b.lv[i]}</td></tr>`).join('');
+  $('dg').innerHTML=[a,b].map(p=>`<div><h3>Main gap for ${p.id}</h3><p>${cite(p.gap)}</p></div>`).join('');
+}
+$('focus').addEventListener('click',e=>{const b=e.target.closest('button');if(b){s.req=+b.dataset.i;one();two()}});
+for(const[k,o,id]of[['a','b','pa'],['b','a','pb']])$(id).addEventListener('change',e=>{const old=s[k];s[k]=e.target.value;if(s[k]===s[o])s[o]=old;two();$('say').textContent=`Comparing ${s.a} with ${s.b}.`});
+const start=d=>{if(d&&by(d.a)&&by(d.b))Object.assign(s,d);one();two();const c=location.hash.slice(1);if(by(c))$(c).scrollIntoView()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...s}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script></body></html>

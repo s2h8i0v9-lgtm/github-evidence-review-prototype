@@ -1,0 +1,32 @@
+**Profile ID:** E5
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | **3** | E5-B1, E5-B2, E5-B3 | `supplier-invoice-sync` splits code across five files, has type hints or docstrings on 12 of 15 functions and configures ruff, but a restructuring commit or pull request with a reason is not visible (E5-B14 adds a check, so I did not count it). |
+| R2 LLM applications | **3** | E5-A1, E5-A2, E5-F4 | The model calls tools in an agent loop and one type of control is shown, a schema check on tool arguments, while a second type is not visible. |
+| R3 Evaluation | **4** | E5-A3, E5-A4, E5-A5 | A 60-case test set with expected answers and a pass rule has numeric results, failures grouped by cause, and a prompt change linked to the date errors (45 to 52 passed). |
+| R4 Integration | **4** | E5-B3, E5-B4, E5-F1, E5-F2, E5-F3 | The API connections read tokens from environment variables, check response status, set a timeout and limited retries, check required fields and protect writes against duplicates. |
+| R5 Deployment | **3** | E5-B3, E5-B5, E5-B6, E5-B8, E5-B9 | CI runs tests, a deploy log shows a hosted release and the code has log statements, but a health check, metric, alert or dashboard is not visible. |
+| R6 Technical communication | **3** | E5-B7, E5-B14 | The French README says what the job does, gives setup steps and explains a decision with its reason, but a rejected alternative or a reply to another person is not visible. |
+
+**Flags**
+- E5-F5 and E5-F6 are tagged R3, but under the rubric a loop limit and a tool-failure path are R2 controls. I counted their absence under R2, and it does not lower R3.
+- I found no embedded instructions or unrelated text.
+
+**Strengths**
+1. Evaluation is carried through from test set to failure analysis, change and rerun (E5-A3, E5-A4, E5-A5).
+2. The integration code handles timeouts, retries, invalid rows and repeat writes (E5-B3, E5-B4, E5-F1, E5-F2, E5-F3).
+3. Changes pushed to main are deployed only after the lint and test job passes (E5-B5, E5-B8).
+
+**Gaps**
+1. The agent loop has no step, time or cost limit and no defined path for a failed tool call (E5-A1, E5-A2, E5-F5, E5-F6).
+2. No health check, metric, alert or dashboard is visible for the running job (no evidence).
+3. No rejected alternative or reply to another person is visible (no evidence).
+
+**Interview questions**
+1. What should `answer` do if the model keeps requesting tools, or sends arguments that fail the schema? (E5-A1, E5-A2, E5-F5, E5-F6)
+2. How would you find out that a scheduled sync had failed or had not run at all? (E5-B5, E5-B6)
+3. One bad row currently stops the whole run. What other approaches did you consider, such as skipping and reporting that row, and why did you choose this one? (E5-B14, E5-F2)
+
+Synthetic data. Not a hiring tool.

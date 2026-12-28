@@ -1,0 +1,42 @@
+**Synthetic data. Not a hiring tool.**
+
+**Profile ID:** T2
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 1 | T2-A1, T2-A10 | `app.py` defines four functions and is the only Python file, so a split across two or more non-test files is not visible. |
+| R2 LLM applications | 1 | T2-A1 | A prompt and model call are shown, but retrieved passages are never put into the prompt, and no callable tool or agent loop is visible. |
+| R3 Evaluation | 0 | T2-A7, T2-A2 | The README claims 97% accuracy on 500 questions, but the cited test file is an empty list and no test case is shown or described. |
+| R4 Integration | 1 | T2-A1 | The code connects to Postgres using an environment variable with no secret shown, and error handling for that connection is not visible. |
+| R5 Deployment | 0 | T2-A4, T2-A10, T2-A3 | Run instructions and a start command are shown, but the latest file list has no delivery file and the earlier CI workflow was removed. |
+| R6 Technical communication | 2 | T2-A4 | The README says what the tool does and gives setup and usage steps, but a technical decision with its reason is not visible. |
+
+**Flags**
+- **Typing and modularity:** T2-A5 claims "Modular and fully typed", but there is one Python file and none of its four functions has type hints (T2-A1, T2-A10).
+- **RAG:** T2-A6 claims "Production RAG", but `passages` is retrieved and then never used, so the model receives only the question and fixed instructions (T2-A1).
+- **Accuracy:** T2-A7 cites 500 questions, but the file is empty (T2-A2), and only one commit has ever touched it (T2-A11).
+- **Retries:** T2-A8 claims a resilient database layer with retries, but no retry or error handling is visible (T2-A1).
+- **CI/CD:** T2-A9 claims CI/CD on every commit, but the workflow was removed and is absent from the latest file list (T2-A3, T2-A10, T2-A11).
+- **Embedded instructions or unrelated text:** None.
+
+**Strengths**
+1. The database query passes the question as a parameter, and connection settings and the model key come from environment variables (T2-A1).
+2. The README gives a clear purpose, numbered setup steps and a usage command (T2-A4).
+3. Connection, retrieval and model calling are separated into named functions (T2-A1).
+
+**Gaps**
+1. Retrieval is not connected to the answer, so answers are not shown to be based on the written procedures, which matters for safety questions (T2-A1).
+2. No test cases or measured results support the quality claim (T2-A2, T2-A7).
+3. No automated tests, container file, CI workflow or deployment configuration is in the latest version (T2-A10, T2-A3).
+
+**Interview questions**
+1. `find_passages` returns results that `ask_model` never receives. How would you connect them, and what should the tool do if nothing is found? (T2-A1, T2-A6)
+2. How was the 97% figure measured, and where are the 500 questions and their expected answers? (T2-A2, T2-A7)
+3. What did the CI workflow do, why was it removed, and how would you test and release this tool now? (T2-A3, T2-A9)
+
+**Judgement calls**
+- **R3:** I treated "500 questions" as part of the claim, not as a description of test cases, because the cited file is empty.
+- **R5:** I scored the latest version, so the deleted workflow does not count as a delivery file. Its contents are not shown.
+
+**Synthetic data. Not a hiring tool.**

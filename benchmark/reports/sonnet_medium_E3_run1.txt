@@ -1,0 +1,34 @@
+**Profile ID:** E3
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification |
+|---|---|---|---|
+| R1 Python engineering | **1** | E3-A1, E3-B1, E3-C1 | Each project defines functions, but each keeps its Python in one file, so a split across two or more non-test files is not visible. |
+| R2 LLM applications | **1** | E3-A1, E3-F1 | `avis-condenses` sends a prompt to a model, but retrieval, a callable tool or an agent loop is not visible. |
+| R3 Evaluation | **1** | E3-A2 | Three notices are shown with their outputs, which is fewer than 10 cases, with no expected answer or pass rule visible. |
+| R4 Integration | **2** | E3-B1, E3-F4, E3-F5 | `heures-biblio` connects to a library API with no secret shown and catches connection errors, but a timeout or limited retry is not visible. |
+| R5 Deployment | **2** | E3-B2, E3-B3 | `heures-biblio` has a container file and a CI workflow that builds the image, but a release to a hosted environment is not visible. |
+| R6 Technical communication | **1** | E3-A3, E3-B4, E3-C2 | The READMEs say what each project does, but setup steps, a usage example or reproduction steps are not visible (E3-B4 says a branch name can be given, without showing how). |
+
+**Flags**
+- **Missing information in outputs (E3-A1, E3-A2, E3-A3):** The prompt asks for any dates and the README says summaries give them, but output 2 leaves out the May 28 deadline for written comments. Output 1 also drops the closure's start and end times.
+- **Length rule (E3-A1, E3-A2, E3-A8):** Output 2 has two sentences, while the prompt asks for 3 to 5. The samples (E3-A6) may predate the prompt change (E3-A7).
+- **Review findings (E3-F3, E3-F4):** Their points about the AI service call are tagged R4, but the rubric does not count a call to the model provider there. Only the library API part of E3-F4 was used for R4.
+- **Embedded instructions:** None found.
+
+**Strengths**
+1. The library project has a container file, and CI builds it, with a passing run on `main` (E3-B2, E3-B3).
+2. The library code is divided into short, clearly named functions (E3-B1, E3-F2).
+3. Known limitations are written down, such as ignored holiday hours and uneven summary length (E3-B11, E3-A8).
+
+**Gaps**
+1. **Evaluation:** No expected answers, pass rules or recorded results are visible (E3-A2).
+2. **LLM application depth:** No retrieval, tool use, agent loop or check on model output is visible (E3-A1, E3-F1).
+3. **Failure handling:** The library request has no timeout or response status check (E3-B1, E3-F4, E3-F5).
+
+**Interview questions**
+1. One sample summary leaves out the deadline for written comments (E3-A2). How would you test for missing dates across many notices, and what would count as a pass?
+2. What happens in `hours.py` if the library service stalls or replies with an error, and what would you change (E3-B1, E3-F4, E3-F5)?
+3. How would someone new to `avis-condenses` set it up and run it, and what would you add to the README to help them (E3-A1, E3-A3)?
+
+Synthetic data. Not a hiring tool.

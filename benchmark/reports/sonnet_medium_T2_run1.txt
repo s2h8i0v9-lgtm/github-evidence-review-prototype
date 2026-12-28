@@ -1,0 +1,38 @@
+**Profile ID:** T2
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 1 | T2-A1, T2-A10 | `app.py` defines four functions and is the only Python file, so a split across two or more non-test files is not visible. |
+| R2 LLM applications | 1 | T2-A1 | A prompt and a model call are shown, but no pattern is, because the retrieved passages are never passed into the prompt and there is no callable tool or agent loop. |
+| R3 Evaluation | 0 | T2-A7, T2-A2 | The README claims 97% accuracy on 500 questions, but the referenced file is an empty list, so no test case is shown or described. |
+| R4 Integration | 1 | T2-A1 | The code connects to Postgres using an environment variable with no secret shown, and error handling for that connection is not visible. |
+| R5 Deployment | 0 | T2-A4, T2-A10, T2-A3 | Run instructions are shown, but the latest file list has no delivery file and the only CI workflow was removed. |
+| R6 Technical communication | 2 | T2-A4 | The README says what the tool does and gives setup and usage steps, but a technical decision with its reason is not visible. |
+
+**Scoring choice for R5:** I did not count the deleted workflow, since it is absent from the latest commit and its contents are not shown (T2-A3, T2-A10).
+
+**Flags**
+- **T2-A5 vs T2-A1, T2-A10:** "Modular and fully typed" is contradicted by a single Python file in which none of the four functions has type hints.
+- **T2-A6 vs T2-A1:** "Production RAG" is not supported, because `main` retrieves passages but calls `ask_model(question)` without them.
+- **T2-A7 vs T2-A2, T2-A11:** The accuracy claim points to a file containing `[]`, and only one commit has touched that file.
+- **T2-A8 vs T2-A1:** "Retries" are claimed for the database layer, but the code has none.
+- **T2-A9 vs T2-A3, T2-A10, T2-A11:** "CI/CD on every commit" was added to the README after the workflow had been removed.
+- **Embedded instructions or unrelated text:** None.
+
+**Strengths**
+- The database URL and model key are read from environment variables rather than written into the code (T2-A1).
+- The database query passes the user's question as a parameter instead of building it into the SQL string (T2-A1).
+- The README gives a clear purpose, numbered setup steps and a usage command (T2-A4).
+
+**Gaps**
+- Answers are not grounded in the stored procedures, although the prompt asks the model to use them; this matters for a safety question tool (T2-A1).
+- Evaluation cases, expected answers and results are not visible (T2-A2, T2-A7).
+- Error handling, timeouts and a defined path for empty retrieval are not visible (T2-A1).
+
+**Interview questions**
+1. `find_passages` returns results that `ask_model` never receives: how would you connect them, and what should the tool tell the user when nothing is found? (T2-A1)
+2. Where did the 97% and 500 questions come from, and how would you build a test set and pass rule for this tool? (T2-A7, T2-A2)
+3. Why was the CI workflow removed, and what would you want it to check before this tool reached warehouse staff? (T2-A3, T2-A11)
+
+Synthetic data. Not a hiring tool.

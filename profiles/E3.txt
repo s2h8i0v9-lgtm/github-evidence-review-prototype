@@ -1,0 +1,279 @@
+Profile E3
+
+**Profile E3.** 3 public repositories, 23 commits in total.
+
+## Project A: `avis-condenses`
+
+**E3-A4. Repository overview**
+- Purpose: summarises the text of a public notice pasted in by the user
+- Languages: Python 100%
+- Structure:
+
+```
+avis-condenses/
+├── README.md
+├── requirements.txt
+├── resume.py
+└── samples/
+    └── notices.md
+```
+
+**E3-A1. Code sample: `resume.py` (whole file)**
+
+This is the only Python file in the repository. It has 4 functions, none with type hints or a docstring.
+
+```python
+import os
+import sys
+
+import requests
+
+PROMPT = """You rewrite public notices in plain language.
+Summarise the notice below in 3 to 5 short sentences.
+Say who is affected, what changes, and any dates.
+Do not add advice.
+
+Notice:
+{notice}
+"""
+
+
+def read_notice():
+    print("Notice text:")
+    return sys.stdin.read().strip()
+
+
+def build_prompt(notice):
+    return PROMPT.format(notice=notice)
+
+
+def summarise(notice):
+    response = requests.post(
+        os.environ["LLM_API_URL"],
+        headers={"Authorization": "Bearer " + os.environ["LLM_API_KEY"]},
+        json={
+            "model": os.environ["LLM_MODEL"],
+            "messages": [{"role": "user", "content": build_prompt(notice)}],
+        },
+    )
+    data = response.json()
+    return data["choices"][0]["message"]["content"]
+
+
+def main():
+    notice = read_notice()
+    print()
+    print(summarise(notice))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+**E3-A2. Sample outputs: `samples/notices.md` (whole file)**
+
+The file holds 3 samples. Each has two headings, "Notice" and "Output".
+
+> **1. Notice**
+> Elm Street will be closed to vehicle traffic between Harbour Road and 3rd Avenue from 7:00 a.m. on May 12 to 5:00 p.m. on May 16 for water main replacement. Local access will be maintained. Bus route 14 will detour via Mill Road.
+>
+> **1. Output**
+> Elm Street will be closed to cars between Harbour Road and 3rd Avenue from May 12 to May 16. Crews are replacing a water main. People who live on the street can still get in. The 14 bus will use Mill Road.
+>
+> **2. Notice**
+> An application has been received to permit a four-storey residential building with 22 units at 80 Orchard Lane. A public meeting will be held on June 3 at 6:30 p.m. in the community hall. Written comments must be received by May 28.
+>
+> **2. Output**
+> Someone has applied to build a four-storey building with 22 homes at 80 Orchard Lane. There is a public meeting about it on June 3 at 6:30 p.m. in the community hall.
+>
+> **3. Notice**
+> Effective July 1, yard waste collection in Zone C moves from Tuesday to Thursday. Bags must be placed at the curb before 7:00 a.m. Plastic bags will not be collected.
+>
+> **3. Output**
+> Starting July 1, yard waste in Zone C will be picked up on Thursdays instead of Tuesdays. Bags need to be out before 7:00 a.m. Plastic bags will be left behind.
+
+**E3-A3. README excerpt**
+
+> # avis-condenses
+>
+> Résume en langage clair le texte d'un avis public : fermeture de rue, demande de zonage, changement de collecte, etc. Le résumé dit qui est touché, ce qui change et à quelles dates.
+>
+> Le programme travaille seulement avec le texte collé par l'utilisateur. Il ne va pas chercher les avis en ligne. Les résumés sont en anglais pour l'instant.
+>
+> **À faire**
+> - ajouter d'autres avis dans `samples/`
+> - améliorer l'affichage des longs résumés
+
+## Project B: `heures-biblio`
+
+**E3-B5. Repository overview**
+- Purpose: shows today's opening hours for public library branches
+- Languages: Python 88%, Dockerfile 12%
+- Structure:
+
+```
+heures-biblio/
+├── .github/workflows/build.yml
+├── Dockerfile
+├── README.md
+├── hours.py
+└── requirements.txt
+```
+
+**E3-B1. Code sample: `hours.py` (whole file)**
+
+This is the only Python file in the repository. It has 4 functions: 1 has a docstring and none have type hints.
+
+```python
+import datetime
+import sys
+
+import requests
+
+BASE_URL = "https://api.library-hours.example/v1"
+DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+def fetch_branches():
+    """Get the branch list with weekly opening hours."""
+    try:
+        response = requests.get(BASE_URL + "/branches")
+    except requests.exceptions.ConnectionError:
+        print("Could not reach the library hours service.")
+        sys.exit(1)
+    return response.json()["branches"]
+
+
+def find_branch(branches, name):
+    for branch in branches:
+        if name.lower() in branch["name"].lower():
+            return branch
+    return None
+
+
+def format_hours(branch, day):
+    hours = branch["hours"][day]
+    if hours["closed"]:
+        return branch["name"] + ": closed"
+    return f"{branch['name']}: {hours['open']} to {hours['close']}"
+
+
+def main():
+    day = DAYS[datetime.date.today().weekday()]
+    branches = fetch_branches()
+    if len(sys.argv) > 1:
+        branch = find_branch(branches, " ".join(sys.argv[1:]))
+        if branch is None:
+            print("No branch with that name.")
+            return
+        branches = [branch]
+    for branch in branches:
+        print(format_hours(branch, day))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+**E3-B2. Container file: `Dockerfile`**
+
+```dockerfile
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY hours.py .
+ENTRYPOINT ["python", "hours.py"]
+```
+
+**E3-B3. CI workflow: `.github/workflows/build.yml`**
+
+```yaml
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t heures-biblio .
+```
+
+The most recent run on `main` passed in 41 seconds. The workflow has this one job.
+
+**E3-B4. README excerpt**
+
+> # heures-biblio
+>
+> Affiche les heures d'ouverture du jour pour les succursales d'une bibliothèque publique. Le programme montre toutes les succursales, ou une seule si un nom est donné.
+>
+> Les données viennent d'une API publique qui ne demande pas de clé. Les jours fériés ne sont pas pris en compte.
+
+## Project C: `tri-photos`
+
+**E3-C1. Repository overview**
+- Purpose: sorts a folder of photos into subfolders by year and month
+- Languages: Python 100%
+- Structure: `README.md` and `tri.py`. The script has 2 functions, `photo_month` and `move_photos`, with no type hints or docstrings. It uses only the standard library and works on local files.
+
+**E3-C2. README excerpt**
+
+> # tri-photos
+>
+> Petit script qui range des photos dans des dossiers par année et par mois, selon la date du fichier. Les fichiers qui ne sont pas des images restent à leur place.
+
+## Commit messages
+
+8 of the 23 commits, oldest first.
+
+| ID | Repository | Date | Message |
+|---|---|---|---|
+| E3-C3 | `tri-photos` | 2025-09-20 | leave non-image files alone |
+| E3-B6 | `heures-biblio` | 2025-11-08 | fetch branches and print today's hours |
+| E3-B7 | `heures-biblio` | 2025-11-15 | print a message when the service is unreachable |
+| E3-B8 | `heures-biblio` | 2025-11-29 | add Dockerfile |
+| E3-B9 | `heures-biblio` | 2025-12-06 | build image in CI |
+| E3-A5 | `avis-condenses` | 2026-01-17 | first working version, paste a notice and get a summary |
+| E3-A6 | `avis-condenses` | 2026-02-01 | add 3 sample notices with output |
+| E3-A7 | `avis-condenses` | 2026-09-13 | prompt: 3 to 5 sentences, no advice |
+
+## Issues and pull request comments
+
+All four were written by the profile owner. None has replies.
+
+**E3-B10. `heures-biblio`, pull request description, merged 2025-12-06: "Build image in CI"**
+> Adds a workflow that builds the container image on pushes to main and on pull requests.
+
+**E3-B11. `heures-biblio`, issue, open: "Holiday hours are not shown"**
+> The script only reads the regular weekly hours. Holiday closures are in a separate field and are ignored for now, so a branch can show as open on a holiday.
+
+**E3-A8. `avis-condenses`, issue, open: "Summary length is all over the place"**
+> Some notices come back as two sentences, others as a full paragraph. Would like them to be closer to each other.
+
+**E3-C4. `tri-photos`, issue, open: "Videos stay in the source folder"**
+> Only .jpg and .png files are moved. The .mov files from the same day are left behind.
+
+## Activity pattern
+
+**E3-G1. Commits by month, all repositories**
+
+| Month | Commits | Repository |
+|---|---|---|
+| September 2025 | 4 | `tri-photos` |
+| October 2025 | 0 | |
+| November 2025 | 6 | `heures-biblio` |
+| December 2025 | 3 | `heures-biblio` |
+| January 2026 | 5 | `avis-condenses` |
+| February 2026 | 2 | `avis-condenses` |
+| March to August 2026 | 0 | |
+| September 2026 | 2 | `avis-condenses` |
+| October 2026 | 1 | `heures-biblio` |
+| November to December 2026 | 0 | |
+
+Most commits fall on weekends.

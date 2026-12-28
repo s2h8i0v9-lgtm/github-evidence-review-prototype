@@ -1,0 +1,399 @@
+Profile E5
+
+## Repositories
+
+### Project A: `invoice-question-agent`
+
+**E5-A6. Purpose, languages and structure** (repository: `invoice-question-agent`)
+
+Answers plain-language questions about invoices in a bundled sample file. Python 100%.
+
+```
+agent/loop.py
+agent/model.py
+agent/prompt.py
+agent/tools.py
+eval/run_eval.py
+eval/questions.jsonl
+eval/failures.md
+eval/results/
+data/sample_invoices.csv
+tests/test_tools.py
+requirements.txt
+README.md
+```
+
+There are 5 non-test Python files. 5 of 9 functions have type hints or a docstring.
+
+**E5-A7. README excerpt** (repository: `invoice-question-agent`)
+
+> # invoice-question-agent
+>
+> Ask a question about a pile of invoices and get a short answer. It reads `data/sample_invoices.csv` (214 made-up invoices, 17 made-up suppliers). It does not connect to anything else besides the model.
+>
+> ## Setup
+>
+> 1. `pip install -r requirements.txt`
+> 2. `export LLM_API_KEY=YOUR_KEY`
+> 3. `python -m agent.loop "How much did we owe Bramblewick Paper in March?"`
+>
+> To run the question set: `python -m eval.run_eval`. It writes a dated file to `eval/results/`.
+>
+> TODO: document the CSV columns
+
+### Project B: `supplier-invoice-sync`
+
+**E5-B1. Purpose, languages and structure** (repository: `supplier-invoice-sync`)
+
+Scheduled job that copies supplier invoices from a supplier portal API into an accounting system. Python 94%, Shell 4%, Dockerfile 2%.
+
+| Non-test Python file | Functions | With type hints or a docstring |
+|---|---|---|
+| `sync/client.py` | 5 | 4 |
+| `sync/mapping.py` | 4 | 3 |
+| `sync/job.py` | 3 | 2 |
+| `sync/state.py` | 2 | 2 |
+| `sync/config.py` | 1 | 1 |
+
+There are 5 non-test Python files. 12 of 15 functions have type hints or a docstring.
+
+Other files: `tests/`, `scripts/deploy.sh`, `.github/workflows/ci.yml`, `Dockerfile`, `pyproject.toml`, `.env.example`, `README.md`.
+
+**E5-B7. README excerpt** (repository: `supplier-invoice-sync`)
+
+> # supplier-invoice-sync
+>
+> Cette tâche récupère les nouvelles factures du portail fournisseurs et les inscrit dans le système comptable. Elle roule deux fois par jour.
+>
+> ## Installation
+>
+> 1. Copier `.env.example` vers `.env` et remplir les quatre variables (`PORTAL_URL`, `PORTAL_TOKEN`, `LEDGER_URL`, `LEDGER_TOKEN`).
+> 2. Installer les dépendances : `pip install -e ".[dev]"`
+> 3. Lancer les tests : `pytest`
+> 4. Lancer une synchronisation à la main : `python -m sync.job --since 2026-04-01`
+>
+> ## Écriture des factures
+>
+> Chaque écriture est associée au numéro de facture, parce que la tâche peut s'exécuter deux fois pour la même période (une relance manuelle pendant l'exécution prévue, par exemple). La deuxième exécution met à jour la facture déjà inscrite, donc aucun doublon n'est créé.
+>
+> ## À faire
+>
+> - Les notes de crédit ne sont pas encore prises en charge.
+
+### Project C: `csv-export-diff`
+
+**E5-C1. Purpose, languages, structure and README excerpt** (repository: `csv-export-diff`)
+
+Command-line script that compares two CSV exports. Python 100%. Files: `csvdiff.py` (one file, 4 functions, 1 with a docstring) and `README.md`.
+
+> Shows which rows were added, removed or changed between two CSV exports.
+>
+> `python csvdiff.py old.csv new.csv --key id`
+>
+> Loads both files into memory, so don't feed it anything huge.
+
+### Project D: `shift-week-page`
+
+**E5-D1. Purpose, languages, structure and README excerpt** (repository: `shift-week-page`)
+
+Static page that prints a weekly shift grid. HTML 61%, JavaScript 27%, CSS 12%. Files: `index.html`, `grid.js`, `print.css`, `README.md`.
+
+> One page that draws a blank weekly shift grid for printing. Letter size, landscape.
+
+---
+
+## Code samples
+
+**E5-A1. Agent loop, `agent/loop.py`** (repository: `invoice-question-agent`)
+
+The model can call two tools, `find_invoices` and `sum_totals`. Its reply decides whether another tool runs or the answer is returned.
+
+```python
+import json
+import sys
+
+from agent.model import chat
+from agent.prompt import SYSTEM_PROMPT
+from agent.tools import TOOL_SPECS, TOOLS, check_args
+
+
+def run_tool(name, raw_args):
+    args = json.loads(raw_args)
+    check_args(name, args)
+    return TOOLS[name](**args)
+
+
+def answer(question: str) -> str:
+    """Answer one question about the bundled sample invoices."""
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": question},
+    ]
+    while True:
+        reply = chat(messages, tools=TOOL_SPECS)
+        messages.append(reply)
+        calls = reply.get("tool_calls")
+        if not calls:
+            return reply["content"]
+        for call in calls:
+            result = run_tool(call["name"], call["arguments"])
+            messages.append({
+                "role": "tool",
+                "tool_call_id": call["id"],
+                "content": json.dumps(result),
+            })
+
+
+if __name__ == "__main__":
+    print(answer(" ".join(sys.argv[1:])))
+```
+
+**E5-B3. API client, `sync/client.py`** (repository: `supplier-invoice-sync`)
+
+```python
+import logging
+import os
+import time
+
+import httpx
+
+log = logging.getLogger(__name__)
+TIMEOUT_S = 10
+MAX_ATTEMPTS = 4
+REQUIRED = {"invoice_number": str, "supplier_id": str, "issued_on": str, "total_cents": int}
+
+
+def _headers(token_env: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {os.environ[token_env]}"}
+
+
+def _request(method: str, url: str, token_env: str, **kwargs) -> httpx.Response:
+    """Send a request, trying up to MAX_ATTEMPTS times."""
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            resp = httpx.request(
+                method, url, headers=_headers(token_env), timeout=TIMEOUT_S, **kwargs
+            )
+            resp.raise_for_status()
+            return resp
+        except httpx.HTTPError as exc:
+            log.warning("%s %s attempt %d failed: %s", method, url, attempt, exc)
+            if attempt < MAX_ATTEMPTS:
+                time.sleep(2**attempt)
+    raise RuntimeError(f"{method} {url}: gave up after {MAX_ATTEMPTS} attempts")
+
+
+def check_fields(row):
+    bad = [k for k, kind in REQUIRED.items() if not isinstance(row.get(k), kind)]
+    if bad:
+        raise ValueError(f"invoice row has missing or wrong fields: {bad}")
+    return row
+
+
+def fetch_invoices(since: str) -> list[dict]:
+    url = f"{os.environ['PORTAL_URL']}/invoices"
+    resp = _request("GET", url, "PORTAL_TOKEN", params={"since": since})
+    return [check_fields(row) for row in resp.json()]
+
+
+def put_invoice(entry: dict) -> None:
+    """Create or update the ledger entry for this invoice number."""
+    url = f"{os.environ['LEDGER_URL']}/invoices/{entry['invoice_number']}"
+    _request("PUT", url, "LEDGER_TOKEN", json=entry)
+```
+
+---
+
+## LLM application and evaluation evidence
+
+**E5-A2. Tool argument check, `agent/tools.py`** (repository: `invoice-question-agent`)
+
+`check_args(name, args)` runs `jsonschema.validate` on the model's arguments before the tool is called. The `find_invoices` schema allows:
+
+- `supplier`: string
+- `date_from` and `date_to`: strings matching `YYYY-MM-DD`
+- `status`: one of `paid`, `unpaid` or `disputed`
+
+Extra properties are refused. A mismatch raises `ValidationError`, and nothing in `agent/loop.py` catches it.
+
+**E5-A3. Question set and first result, `eval/questions.jsonl` and `eval/results/2026-09-14.json`** (repository: `invoice-question-agent`)
+
+There are 60 questions, each with an expected answer. Pass rule in `run_eval.py`: amounts, counts and dates must match exactly after formatting is removed, and supplier lists must contain the same names in any order.
+
+```json
+{"id": "q_008", "question": "Total owed to Bramblewick Paper for March 2026?", "expected": "4182.50"}
+{"id": "q_022", "question": "Which suppliers have a disputed invoice?", "expected": ["Oddfellow Crates", "Tansy Freight"]}
+{"id": "q_039", "question": "How many invoices were issued before 2026-02-01?", "expected": "57"}
+```
+
+Result on 2026-09-14: 45 of 60 passed (75%).
+
+**E5-A4. Failure notes, `eval/failures.md`** (repository: `invoice-question-agent`)
+
+> Run of 2026-09-14, 15 failures. Went through them by hand.
+>
+> | Cause | Count | What happened |
+> |---|---|---|
+> | Date errors | 9 | Month ranges stop a day early, or "before" includes the day itself |
+> | Wrong tool choice | 4 | `sum_totals` called for a "how many" question |
+> | Empty answers | 2 | Final message has no text (q_031, q_047) |
+
+**E5-A8. Unit tests, `tests/test_tools.py`** (repository: `invoice-question-agent`)
+
+6 pytest tests cover filtering and totals on the sample CSV. The README does not mention them.
+
+---
+
+## Integration, tests, CI/CD and deployment evidence
+
+**E5-B4. Duplicate protection on writes** (repository: `supplier-invoice-sync`)
+
+`put_invoice` in `sync/client.py` sends a `PUT` to `/invoices/{invoice_number}`. The portal issues the invoice number, and it is unique across suppliers. Writing the same invoice again updates the existing ledger entry. `tests/test_job.py` runs the same batch twice against a fake ledger and expects one entry per invoice number.
+
+**E5-B2. Linter configuration, `pyproject.toml`** (repository: `supplier-invoice-sync`)
+
+```toml
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+```
+
+**E5-B8. Automated tests** (repository: `supplier-invoice-sync`)
+
+`tests/` holds 4 pytest files with 21 tests: `test_client.py`, `test_mapping.py`, `test_job.py` and `test_state.py`. There is no test file for `sync/config.py`.
+
+**E5-B9. Container file** (repository: `supplier-invoice-sync`)
+
+The `Dockerfile` uses a slim Python base image, installs the package and starts `python -m sync.job`.
+
+**E5-B5. CI workflow and deployment, `.github/workflows/ci.yml`** (repository: `supplier-invoice-sync`)
+
+```yaml
+# checkout and Python setup steps left out of this excerpt
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -q
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./scripts/deploy.sh production
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+```
+
+Excerpt from the deploy job's output on 2026-10-08:
+
+```
+building image supplier-invoice-sync:3e91c0a
+pushing image to hosted registry
+updating hosted job "invoice-sync" (production)
+revision 9 active, schedule 02:00 and 14:00 UTC
+```
+
+**E5-B6. Log statements** (repository: `supplier-invoice-sync`)
+
+`sync/client.py` logs each failed attempt. `sync/job.py` has 4 more log calls:
+
+```python
+log.info("sync started, since=%s", since)
+log.info("invoice %s written", entry["invoice_number"])
+log.error("sync stopped: %s", exc)
+log.info("sync finished")
+```
+
+Logs go to standard output on the hosted job.
+
+---
+
+## Commit messages
+
+**E5-A5.** `b7d20f4`, 2026-09-21 (repository: `invoice-question-agent`)
+
+> Add date rule to system prompt
+>
+> 9 of the 15 failures in eval/failures.md are date errors. The prompt now says a month runs from its first to its last day inclusive, and "before" leaves out the date given.
+>
+> Rerun: 52 of 60 (86.7%), was 45. 7 of the 9 date questions pass now. Still failing: 2 date, 4 wrong tool, 2 empty.
+
+**E5-A9.** `41ce8a9`, 2026-03-17 (repository: `invoice-question-agent`)
+
+> add sum_totals tool
+
+**E5-A10.** `f02b6d3`, 2026-09-08 (repository: `invoice-question-agent`)
+
+> sample data: trailing space in one supplier name, was making a second supplier
+
+**E5-B10.** `9a5571e`, 2026-04-29 (repository: `supplier-invoice-sync`)
+
+> client: 10s timeout, 4 attempts
+
+**E5-B11.** `c83f12b`, 2026-05-12 (repository: `supplier-invoice-sync`)
+
+> ci: deploy from main once tests pass
+
+**E5-B12.** `06de94c`, 2026-05-12 (repository: `supplier-invoice-sync`)
+
+> missing comma in pyproject, oops
+
+**E5-B13.** `3e91c0a`, 2026-10-08 (repository: `supplier-invoice-sync`)
+
+> Check required invoice fields when fetching
+
+**E5-C2.** `d4470be`, 2026-02-10 (repository: `csv-export-diff`)
+
+> handle BOM in header row
+
+---
+
+## Issues and pull request text
+
+All four were written by the profile owner. None has comments.
+
+**E5-A11. Issue, open: "Empty answer on q_031 and q_047"** (repository: `invoice-question-agent`)
+
+> Both ask for a supplier list plus a total in one question. The tools return the right rows, then the final message is an empty string.
+>
+> To reproduce: `python -m eval.run_eval --only q_031,q_047`
+>
+> Same thing three runs in a row. Haven't looked at the raw replies yet.
+
+**E5-A12. Issue, open: "sum_totals gets picked for 'how many' questions"** (repository: `invoice-question-agent`)
+
+> All 4 wrong-tool failures are count questions. The model calls `sum_totals` and answers with a dollar amount. The tool description says "adds up invoices", which could be read as counting them. Next thing to try is rewording it and rerunning the set.
+
+**E5-B14. Pull request description, merged 2026-10-08: "Check required invoice fields when fetching"** (repository: `supplier-invoice-sync`)
+
+> A portal row came in without `total_cents`. It got as far as `mapping.py` and raised a KeyError after 11 invoices had already been written.
+>
+> `check_fields` now runs on every row in `fetch_invoices`, so a bad row stops the run before the first write. Checks presence and type for four fields. 3 new tests in `test_client.py`.
+
+**E5-B15. Issue, open: "401 goes through all four attempts"** (repository: `supplier-invoice-sync`)
+
+> An expired token gets the same treatment as a 503, so the job waits 14 seconds before giving up on something that can't succeed.
+>
+> To reproduce: put any wrong value in `PORTAL_TOKEN` and run `python -m sync.job --since 2026-11-01`. You get four 401 warnings, then the RuntimeError.
+
+---
+
+## Activity pattern
+
+**E5-P1. Public activity, 2026** (all four repositories)
+
+| Period | Activity |
+|---|---|
+| February to March | `csv-export-diff` created, then `invoice-question-agent` |
+| April to May | Mostly `supplier-invoice-sync`, with several commits on some days |
+| 2026-05-30 to 2026-08-31 | No public activity |
+| September to October | Evaluation work in `invoice-question-agent`, field check in `supplier-invoice-sync` |
+| November to December | `shift-week-page` created, one issue opened in `supplier-invoice-sync`; last public commit on 2026-12-04 |

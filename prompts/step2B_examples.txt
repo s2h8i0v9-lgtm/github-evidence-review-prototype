@@ -1,0 +1,9 @@
+Write 3 short scoring examples that show how to apply rubric.txt to the role in role.txt. Read both files first. They will be project reference material for the scoring model.
+
+Use three synthetic candidate profiles labelled X1, X2 and X3, with no names or locations. Cover: one mostly high-level profile, one mixed profile, and one with at least three IE results.
+
+For each example, give:
+1. A mini profile of 8 to 12 items with IDs such as X1-01.
+2. The correct result in this format: Requirement | Level or IE | Item IDs | One-sentence justification.
+
+Wrap each example in <example> tags. Do not calculate totals. Before you finish, check that every cited ID exists in that example and every level matches the rubric text.

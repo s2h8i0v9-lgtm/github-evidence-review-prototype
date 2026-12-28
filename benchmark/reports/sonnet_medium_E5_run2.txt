@@ -1,0 +1,34 @@
+**Profile ID:** E5
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | **3** | E5-B1, E5-B3, E5-B2 | `supplier-invoice-sync` splits code across five non-test files, has type hints or docstrings on 12 of 15 functions and configures ruff, but a commit or pull request that restructures existing code and states why is not visible. |
+| R2 LLM applications | **3** | E5-A1, E5-A2, E5-F4 | The model's tool calls drive an agent loop and tool arguments are checked against a schema, but a second type of control is not visible. |
+| R3 Evaluation | **4** | E5-A3, E5-A4, E5-A5 | A 60-case test set with a pass rule has numeric results, failures are grouped by cause, and a prompt change linked to the date failures raised the reported result from 45 to 52 passes. |
+| R4 Integration | **4** | E5-B3, E5-B4, E5-F1, E5-F2, E5-F3 | The API connections show no secret, check response status, set a timeout and limited retries, check required incoming fields and protect writes against duplicates. |
+| R5 Deployment | **3** | E5-B5, E5-B8, E5-B9, E5-B6 | CI runs tests, a log shows a production release and the code has log statements, but a health check, metric, alert or dashboard is not visible. |
+| R6 Technical communication | **3** | E5-B7, E5-B14, E5-A7 | The project text says what the work does, gives setup steps and explains a decision with its reason, but a rejected alternative or a reply to another person is not visible. |
+
+**Flags**
+- **Finding labels:** E5-F5 and E5-F6 are tagged R3, but under the rubric they concern R2 controls (step limit and failure path). I considered them under R2, and they do not change the R3 level.
+- **Embedded instructions:** none found.
+
+**Scoring choice:** I read E5-B14 as adding a validation check, not restructuring existing code, so it does not meet R1 level 4.
+
+**Strengths**
+1. **Evaluation that leads to changes:** failures were analyzed, a fix was made and the question set was rerun (E5-A3, E5-A4, E5-A5).
+2. **Careful integration:** timeouts, limited retries, field checks and duplicate protection are all shown (E5-B3, E5-B4, E5-F1, E5-F2, E5-F3).
+3. **Working delivery pipeline:** tests and linting run before deployment to production (E5-B5, E5-B8, E5-B9).
+
+**Gaps**
+1. **Agent loop safeguards:** there is no step limit, and tool or argument errors are not handled (E5-A1, E5-A2, E5-F5, E5-F6).
+2. **Monitoring:** no health check, metric, alert or dashboard (no evidence; logs are described in E5-B6).
+3. **Design discussion:** no rejected alternative or technical reply to another person (no evidence).
+
+**Interview questions**
+1. In your invoice agent, what happens if the model keeps calling tools or sends invalid arguments, and what would you change? (Gap 1: E5-A1, E5-F5, E5-F6)
+2. If the scheduled sync failed overnight or stopped running, how would you find out, and what would you add? (Gap 2: E5-B5, E5-B6)
+3. For the repeated attempts on a 401 error, what options would you consider, which would you reject and why? (Gap 3: E5-B15)
+
+Synthetic data. Not a hiring tool.

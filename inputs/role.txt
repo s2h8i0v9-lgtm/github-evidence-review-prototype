@@ -1,0 +1,23 @@
+ROLE: Forward Deployed AI Engineer (intermediate)
+Fictional role for scoring synthetic profiles. Not a job posting.
+Location: remote within Canada. Location is not scored.
+
+SUMMARY
+Builds AI applications with client teams and takes them from prototype to production.
+
+SCORED REQUIREMENTS
+R1. Python engineering: readable, structured, maintainable code.
+    Evidence: repository structure, code samples, commit history.
+R2. LLM applications: agents, tool use or retrieval-augmented generation.
+    Evidence: working projects, prompts, design notes.
+R3. Evaluation: measures AI output quality and handles failures.
+    Evidence: test sets, metrics, error analysis.
+R4. Integration: connects APIs, data sources and business systems safely.
+    Evidence: API code, error handling, no exposed secrets.
+R5. Deployment: ships and monitors software.
+    Evidence: CI/CD, containers, tests, logging.
+R6. Technical communication: explains decisions to others.
+    Evidence: READMEs, issues, pull request discussion. English and French count equally.
+
+INTERVIEW ONLY, NOT SCORED
+Client discovery, stakeholder management, project leadership.

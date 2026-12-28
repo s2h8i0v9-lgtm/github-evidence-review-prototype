@@ -1,0 +1,409 @@
+Profile E2
+
+**Profile ID:** E2
+
+## Repositories
+
+| Project | Repository | Purpose | Languages |
+|---|---|---|---|
+| A | clausewren-search | Contract clause search assistant over a local index file | Python, Shell, Dockerfile |
+| B | custledger-pull | Reads customer records from a business API and writes a CSV | Python |
+| C | csv-datefold | Small script that puts mixed date formats into one format | Python |
+
+## Project A: clausewren-search
+
+### E2-A1: Structure and code overview
+**Repository:** clausewren-search
+
+```
+clausewren-search/
+  clausewren/
+    app.py            3 functions
+    chunker.py        3 functions
+    index_store.py    2 functions
+    retriever.py      4 functions
+    answer.py         2 functions
+    model_client.py   2 functions
+  eval/
+    run_eval.py       2 functions
+    questions.jsonl
+  tests/              5 pytest files
+  data/contracts/     9 sample contracts written for this repo
+  scripts/deploy.sh
+  .github/workflows/ci.yml
+  Dockerfile
+  pyproject.toml
+  requirements.txt
+  requirements-dev.txt
+  README.md
+```
+
+There are 7 non-test Python files. 14 of 18 functions have type hints or a docstring. The 4 without either are the startup function in `app.py`, one helper in `model_client.py` and both functions in `run_eval.py`.
+
+The index is one local file built by `index_store.py`. Embeddings come from a small model that runs locally.
+
+### E2-A2: Linter configuration
+**Repository:** clausewren-search
+**File:** `pyproject.toml` (excerpt)
+
+```toml
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]  # prompt strings
+```
+
+### E2-A3: Commit, 2026-03-29
+**Repository:** clausewren-search
+
+> **split core.py into retriever, answer and model_client**
+>
+> core.py built the model client at import time, so the tests could not load the retriever without also loading the client (and needing a key). Split it in three. test_retriever.py now imports retriever.py only and runs with no key set.
+>
+> No behaviour change intended. Moved the functions as they were, naming is still a bit inconsistent.
+
+Files changed: `core.py` deleted (about 270 lines); `retriever.py`, `answer.py` and `model_client.py` added; imports updated in `app.py` and 2 test files.
+
+### E2-A4: Code sample 1, retrieval and answer
+**Repository:** clausewren-search
+**File:** `clausewren/answer.py`
+
+```python
+"""Answer a question from retrieved contract clauses."""
+import logging
+import time
+
+from clausewren.model_client import complete
+from clausewren.retriever import Passage, retrieve
+
+log = logging.getLogger("clausewren.answer")
+NO_MATCH = "no matching clause"
+
+PROMPT = """You help people find language in a contract.
+Answer using only the clauses below. Two or three sentences.
+Give the clause number you relied on, in square brackets.
+
+Clauses:
+{clauses}
+
+Question: {question}
+"""
+
+
+def build_prompt(question: str, passages: list[Passage]) -> str:
+    blocks = [f"[{p.clause_id}] (page {p.page}) {p.text}" for p in passages]
+    return PROMPT.format(clauses="\n\n".join(blocks), question=question)
+
+
+def answer_question(question: str, k: int = 6) -> dict:
+    """Return an answer and the passages it was based on."""
+    passages = retrieve(question, k=k)
+    if not passages:
+        log.info("no_match question_len=%d", len(question))
+        return {"answer": NO_MATCH, "sources": []}
+
+    started = time.perf_counter()
+    text = complete(build_prompt(question, passages))
+    log.info("answered passages=%d model_s=%.2f", len(passages), time.perf_counter() - started)
+    return {
+        "answer": text,
+        "sources": [
+            {"clause_id": p.clause_id, "page": p.page, "text": p.text}
+            for p in passages
+        ],
+    }
+```
+
+`retrieve()` drops passages under a minimum combined score, so it can return an empty list.
+
+### E2-A5: Evaluation set and result
+**Repository:** clausewren-search
+**Files:** `eval/questions.jsonl`, `eval/run_eval.py`
+
+The set has 40 questions about the sample contracts, each with the expected clause. A case passes if the answer cites the expected clause number. Two rows from the file:
+
+```json
+{"id": "q07", "contract": "supply-03", "question": "How long do we have to dispute an invoice?", "expected_clause": "6.4"}
+{"id": "q22", "contract": "lease-01", "question": "Can the tenant sublet without asking?", "expected_clause": "14.1"}
+```
+
+Output saved in the README's evaluation section:
+
+```
+$ python -m eval.run_eval
+cases: 40
+passed: 34
+pass rate: 85.0%
+```
+
+### E2-A6: CI workflow and deployment
+**Repository:** clausewren-search
+**File:** `.github/workflows/ci.yml` (checkout and Python setup steps left out of this excerpt)
+
+```yaml
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: ruff check .
+      - run: python -m pytest -q
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./scripts/deploy.sh
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+```
+
+Log from the deploy job, 2026-10-04:
+
+```
+building image ... done
+pushing image ... done
+release 41 started on hosted environment
+waiting for /health ... 503, 503, 200
+release 41 live
+```
+
+### E2-A7: Logging and health check
+**Repository:** clausewren-search
+**Files:** `clausewren/app.py`, `clausewren/answer.py`
+
+- `GET /health` in `app.py` returns 503 until the index file is loaded. It then returns 200 with the number of clauses loaded.
+- `app.py` logs the path, status and duration of each request. `answer.py` logs unmatched questions and model call time (see E2-A4).
+
+Lines from the running service:
+
+```
+INFO clausewren.app index_loaded clauses=612
+INFO clausewren.app GET /search 200 2.31s
+INFO clausewren.answer answered passages=6 model_s=1.94
+INFO clausewren.answer no_match question_len=48
+```
+
+### E2-A8: README excerpt
+**Repository:** clausewren-search
+
+> # clausewren-search
+>
+> Ask a question about a contract and get a short answer with the clauses it came from. If nothing in the index matches, it says "no matching clause".
+>
+> ## Setup
+>
+> 1. `pip install -r requirements.txt` (Python 3.12)
+> 2. Set `MODEL_API_KEY` and `MODEL_NAME` in your environment
+> 3. Build the index: `python -m clausewren.index_store data/contracts`
+> 4. Start it: `uvicorn clausewren.app:app --port 8080`
+> 5. Try `curl "localhost:8080/search?q=who+pays+for+late+delivery"`
+>
+> Rebuild the index whenever you add a contract. It does not watch the folder.
+>
+> ## Why keyword and vector search together
+>
+> Contracts use exact terms and people don't. Someone asks "can they leave early" and the contract says "termination for convenience", which is where vector search helps. But if someone types "Schedule B" or "7.2(c)" they want that exact string, and keyword search is better at that. So both run and the scores are merged.
+>
+> ## Why not fixed-size chunks
+>
+> The first version cut the text every 800 characters. That was simpler, but it cut clauses in half, so an exception could end up in a different chunk from the rule it belongs to. The chunker now splits on clause headings. Chunks are uneven in length and I'm fine with that.
+>
+> ## TODO
+>
+> - tables in schedules come out as one long line
+> - write down how the score merge weights work
+
+### E2-A9: Reply to a review comment, 2026-10-04
+**Repository:** clausewren-search
+**Pull request:** "Return early when retrieval is empty"
+
+> **Reviewer:** Do we need a special case here? Couldn't we send the prompt with no clauses and let the model say it doesn't know?
+>
+> **Profile owner:** I'd rather not. With an empty clause list the model still has the question and whatever it knows about contracts in general, so it can write something plausible with no clause behind it. Returning before the call means every generated answer has at least one source passage attached. It also saves a model call, but that's secondary.
+
+### E2-A10: Tests and container file
+**Repository:** clausewren-search
+
+- `tests/` holds 5 pytest files with 23 tests, covering the chunker, index loading, retriever, answer function and HTTP routes. The model client is replaced with a stub.
+- One test checks that `complete()` is not called when `retrieve()` returns an empty list.
+- The `Dockerfile` installs the requirements, copies the package and the built index, and starts the service on port 8080.
+
+### E2-A11: Commit, 2026-02-21
+**Repository:** clausewren-search
+
+> **chunk on clause headings, not every 800 chars**
+>
+> Fixed windows cut long clauses in two. Splits on numbered headings now. Unnumbered schedules fall back to blank lines.
+
+### E2-A12: Commit, 2026-04-19
+**Repository:** clausewren-search
+
+> **eval: 28 -> 40 questions**
+>
+> Adds the two lease contracts. Also fixed a typo in q11.
+
+### E2-A13: Commit, 2026-09-20
+**Repository:** clausewren-search
+
+> **add /health and wait for it in deploy.sh**
+
+### E2-A14: Issue, 2026-10-18, open
+**Repository:** clausewren-search
+
+> **Scanned PDFs index as zero clauses with no warning**
+>
+> To reproduce:
+> 1. Put an image-only PDF in `data/contracts`
+> 2. Run `python -m clausewren.index_store data/contracts`
+> 3. It finishes normally, but the file adds 0 clauses
+>
+> Should at least print the file name. OCR is a separate question and I don't want to get into it here.
+
+### E2-A15: Pull request description, 2026-09-20
+**Repository:** clausewren-search
+**Pull request:** "Health check"
+
+> Adds `/health`. It returns 503 until the index is loaded, because the server accepts requests a few seconds before the index is ready, and a plain 200 would send traffic to it too early. deploy.sh polls it before marking the release live.
+
+## Project B: custledger-pull
+
+### E2-B1: Code sample 2, API client
+**Repository:** custledger-pull
+**File:** `custledger/client.py`
+
+```python
+import logging
+import os
+import time
+
+import requests
+
+log = logging.getLogger(__name__)
+BASE_URL = os.environ.get("CRM_BASE_URL", "https://crm.example.com/api/v2")
+MAX_ATTEMPTS = 3
+TIMEOUT_S = 10
+
+
+def get_page(path, params):
+    headers = {"Authorization": f"Bearer {os.environ['CRM_API_KEY']}"}
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            resp = requests.get(BASE_URL + path, headers=headers, params=params, timeout=TIMEOUT_S)
+            resp.raise_for_status()
+            return resp.json()
+        except requests.RequestException as exc:
+            log.warning("attempt %d/%d failed: %s", attempt, MAX_ATTEMPTS, exc)
+            if attempt == MAX_ATTEMPTS:
+                raise
+            time.sleep(2 ** attempt)
+
+
+def fetch_customers(updated_since):
+    """Yield one flat dict per customer changed since the given ISO date."""
+    page = 1
+    while True:
+        body = get_page("/customers", {"updated_since": updated_since, "page": page})
+        for rec in body["data"]["customers"]:
+            yield {
+                "id": rec["id"],
+                "name": rec["profile"]["display_name"],
+                "email": rec["profile"]["contact"]["email"],
+                "region": rec["account"]["billing"]["region"],
+                "owner": rec["account"]["owner"]["name"],
+            }
+        page = body["meta"]["next_page"]
+        if page is None:
+            return
+```
+
+### E2-B2: Structure
+**Repository:** custledger-pull
+
+```
+custledger-pull/
+  custledger/
+    client.py     2 functions
+    export.py     2 functions
+  tests/
+    test_client.py
+  requirements.txt
+  README.md
+```
+
+1 of 4 functions has type hints or a docstring. `test_client.py` has 4 tests with stubbed responses, including one that checks the client gives up after 3 attempts. The client makes GET requests only.
+
+### E2-B3: README excerpt
+**Repository:** custledger-pull
+
+> # custledger-pull
+>
+> Pulls customer records from the CRM API and writes them to a CSV for a monthly report. Read-only.
+>
+> ```
+> pip install -r requirements.txt
+> export CRM_API_KEY=...
+> python -m custledger.export --since 2026-04-01 --out customers.csv
+> ```
+>
+> Set `CRM_BASE_URL` if you are pointing at a test instance.
+
+### E2-B4: Commit, 2026-05-10
+**Repository:** custledger-pull
+
+> **10s timeout and max 3 attempts on crm calls**
+>
+> One pull hung for most of an hour on a dead connection.
+
+### E2-B5: Commit, 2026-05-17
+**Repository:** custledger-pull
+
+> **follow next_page until null, was only getting page 1**
+
+### E2-B6: Issue, 2026-05-23, open
+**Repository:** custledger-pull
+
+> **Full pull is slow**
+>
+> About 9 minutes with `--since 2020-01-01`. Pages come back 50 at a time and are fetched one after the other. Fine for the monthly run, annoying for a backfill. Check if the API accepts a bigger page size.
+
+## Project C: csv-datefold
+
+### E2-C1: Structure
+**Repository:** csv-datefold
+
+One Python file, `datefold.py`, with 3 functions and no type hints or docstrings, plus a README. It reads and writes local CSV files.
+
+### E2-C2: README excerpt
+**Repository:** csv-datefold
+
+> Turns mixed dates in a CSV column into YYYY-MM-DD.
+>
+> `python datefold.py in.csv out.csv --column invoice_date`
+>
+> Anything it can't read is left alone and printed at the end.
+
+### E2-C3: Commit, 2026-01-18
+**Repository:** csv-datefold
+
+> **handle "3 Jan 26" style dates**
+
+## Activity
+
+### E2-G1: Activity pattern
+**Repository:** all three
+
+- January 2026: a few commits in csv-datefold, none since.
+- February to April 2026: most of the work on clausewren-search, mainly on weekends.
+- May 2026: custledger-pull, over about three weeks.
+- 2026-05-24 to 2026-09-12: no public activity.
+- Mid-September to late October 2026: clausewren-search again, with the health check, the empty-retrieval change and one new issue.
+- November 2026 onward: one dependency update in clausewren-search.

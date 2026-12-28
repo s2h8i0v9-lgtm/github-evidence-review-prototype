@@ -1,0 +1,27 @@
+Create the scoring rubric for the role in role.txt. A separate Claude model will use it to score synthetic GitHub-style profiles, so two scorers reading the same profile should choose the same level.
+
+<requirements>
+- Six dimensions, one for each requirement R1 to R6.
+- A weight from 10 to 20 for each dimension. Weights total exactly 100.
+- One sentence per weight explaining why it suits this role.
+- Levels 0, 1, 2, 3 and 4 for each dimension. Describe each level by what can be seen in a profile, not by adjectives such as "good" or "strong".
+- For each dimension, state what counts as IE (insufficient evidence) and how that differs from level 0.
+- For each dimension, give one common scoring mistake to avoid.
+- Word the levels so that evidence above a level's upper limit moves the score up and never stops it.
+- Do not include points, formulas or total calculations for scoring a profile. A spreadsheet applies the weights.
+</requirements>
+
+<not_scored>
+Name, gender, location, school, language, Canadian experience, employer prestige, stars, followers, gaps in activity and commit frequency on its own. Private or employer work may be invisible, so low public activity is not a weakness.
+</not_scored>
+
+<output_format>
+1. A weights table: ID, dimension, weight, reason.
+2. One section per dimension: level table, IE rule, mistake to avoid.
+3. A one-line statement of the weight total.
+Use plain text and tables only.
+</output_format>
+
+Before you give a number, work the calculation out step by step, in your thinking or with a tool, even when the user asks for the number only.
+
+Before you finish, check that the weights total 100, that every level is observable, and that adjacent levels cannot both fit the same evidence.

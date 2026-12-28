@@ -1,0 +1,35 @@
+**Profile ID:** E1
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 3 | E1-A1, E1-A2, E1-A10 | `torquepage-qa` splits its code across five non-test files, has type hints or docstrings on 11 of 16 functions and configures a formatter, but a restructuring commit or pull request that states why is not visible (E1-A10 gives no reason). |
+| R2 LLM applications | 2 | E1-A3, E1-F5 | Retrieved manual passages are put into a prompt and sent to a model, but none of the five listed controls is visible. |
+| R3 Evaluation | 3 | E1-A4 | A set of 30 cases with expected answers and a pass rule has a numeric result (18 of 30, 60%), but failed cases listed by cause and a change linked to them are not visible. |
+| R4 Integration | 0 | E1-A5, E1-F1 | `torquepage-qa` connects to a PostgreSQL database with the password written in the code (E1-A5), which sets that project to level 0, and no other repository shows a connection to an outside system. |
+| R5 Deployment | 4 | E1-A6, E1-A7, E1-A3 | CI runs tests, releases to a hosted environment are shown, and the running service has both log statements and a response-time metric. |
+| R6 Technical communication | 2 | E1-A8, E1-A14 | The project text says what the tool does and gives setup and reproduction steps, but a technical decision with its reason is not visible. |
+
+**Flags:** None. I found no embedded instructions, unrelated text, or contradictions between claims and evidence.
+
+**Strengths**
+1. A path from tests to a hosted release, with logging and a response-time metric (E1-A6, E1-A7).
+2. Output quality is measured with a stated pass rule, and the result is recorded even though it is 60% (E1-A4, E1-A16).
+3. Clear written steps for setting up the tool and reproducing a problem, plus a list of what does not work yet (E1-A8, E1-A14, E1-B5).
+
+**Gaps**
+1. The database password is exposed in the code; it should be changed and moved out of the repository (E1-A5, E1-F1).
+2. Failures are not handled: the model call has no timeout or status check, and the model is still asked when no passage is found (E1-A3, E1-F2, E1-F3). A log line showing 0 retrieved passages, followed by an answer time, suggests this has happened on the hosted service (E1-A7).
+3. No analysis of the 12 failed cases or change based on them is visible (E1-A4).
+
+**Interview questions**
+1. *(Gap 1)* How would you replace the database password in the running service, and how would you supply credentials from then on?
+2. *(Gap 2)* What should a maintenance worker see when no manual passage matches, or when the model service stalls or returns an error?
+3. *(Gap 3)* What caused the 12 failed cases, how would you find out, and what would you change first?
+
+**Choices I made**
+- **Local files in R4:** I did not count reading local CSV or PDF files as connecting to an outside system. If your team does count it, `csv-scrubdown` would need scoring for R4, which could raise the level. The exposed password would still be reported.
+- **Passage limit in R2:** I did not treat `k=4` or the 0.15 score cutoff as a step, time or cost limit, or as a path for empty retrieval.
+- **Finding E1-F3:** It is labelled R3, but the rubric places the handling of empty retrieval under R2, so I considered it there. The role description includes "handles failures" in R3, while the R3 levels only partly cover it, so you may want to align the two.
+
+Synthetic data. Not a hiring tool.

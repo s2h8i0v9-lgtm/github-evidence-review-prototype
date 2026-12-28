@@ -1,0 +1,33 @@
+**Profile ID:** E2
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | **4** | E2-A1, E2-A2, E2-A3 | Project A splits its code across several files, has type hints or docstrings on 14 of 18 functions, configures ruff, and has a commit that restructures code and states why. |
+| R2 LLM applications | **4** | E2-A4, E2-A10, E2-F1, E2-F2 | Project A feeds retrieved clauses into a model prompt and shows two types of control: a defined path for empty retrieval and source passages returned with answers. |
+| R3 Evaluation | **3** | E2-A5 | A 40-case set with expected clauses and a pass rule reports 34 passed (85.0%), but failed cases grouped by cause and a change linked to them are not visible. |
+| R4 Integration | **3** | E2-B1, E2-B2, E2-B4, E2-F3, E2-F4 | Project B reads its API key from the environment, handles request errors, and sets a timeout and retry limit, but required-field or type checks and duplicate-write protection are not visible. |
+| R5 Deployment | **4** | E2-A6, E2-A7, E2-A10 | Project A has tests, a container file, a CI workflow that runs tests, a logged hosted release, log statements and a health check. |
+| R6 Technical communication | **4** | E2-A8, E2-A9 | The text explains what the project does, gives setup steps and reasons for decisions, rejects alternatives with reasons, and answers a review comment technically. |
+
+**Flags**
+- **Claim broader than the evidence (E2-A8, E2-A4, E2-F5):** The README says answers come "with the clauses it came from". The code returns every retrieved passage and does not check which clause the answer cites. The R2 credit is for returning retrieved passages, not for verified citations.
+- **Finding label differs from the rubric (E2-F2):** It is tagged R3, but the empty-retrieval path is an R2 control, so I counted it under R2.
+- No embedded instructions or unrelated text found.
+
+**Strengths**
+1. Delivery runs from tests through release, with a health check that waits for the index to load (E2-A6, E2-A7, E2-A15).
+2. Empty retrieval returns early without calling the model, a test covers this, and the reason is explained (E2-A4, E2-A9, E2-A10).
+3. Design decisions are explained with trade-offs and rejected alternatives (E2-A8, E2-A9).
+
+**Gaps**
+1. No analysis of the 6 failed evaluation cases or change linked to them is visible; the pass rule also checks only the cited clause number, not the rest of the answer (E2-A5).
+2. The cited clause number is not checked against the retrieved passages (E2-A4, E2-F5).
+3. API records are used without checking required fields, so a missing field could stop the export partway (E2-B1, E2-F6).
+
+**Interview questions**
+1. What caused the 6 failed cases, what would you change first, and how would you catch an answer that cites the right clause but states it wrongly? (Gap 1; E2-A5)
+2. What should the user see if the model cites a clause that was not retrieved, or cites none? (Gap 2; E2-F5)
+3. How should the export handle a customer record with no contact or billing section, and how would the person running the report find out? (Gap 3; E2-F6)
+
+Synthetic data. Not a hiring tool.

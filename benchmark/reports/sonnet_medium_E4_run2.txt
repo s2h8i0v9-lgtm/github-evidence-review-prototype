@@ -1,0 +1,35 @@
+**Synthetic data. Not a hiring tool.**
+
+**Profile ID:** E4
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 2 | E4-A1, E4-A2, E4-A4 | Project A splits its code across six non-test Python files, but type hints or docstrings on at least half of the functions are not visible, since only 4 of 13 have them. |
+| R2 LLM applications | 4 | E4-A2, E4-F1, E4-F2 | An agent loop with callable tools has two types of control, a six-step limit and human approval before a booking is sent. |
+| R3 Evaluation | 2 | E4-A3 | A set of 24 requests with expected tools and pass rules is shown, but a numeric result for the set is not visible. |
+| R4 Integration | 3 | E4-A4, E4-F3 | The booking API connection shows no secret, checks response status, sets an 8-second timeout and limits attempts to three, while required-field or type checks and duplicate protection are not visible. |
+| R5 Deployment | 1 | E4-A1, E4-A5 | Project A has automated tests and a Dockerfile, but a CI workflow that runs tests or builds the software is not visible. |
+| R6 Technical communication | 4 | E4-A7, E4-A15 | The text explains the project, gives setup steps and reasons for decisions, explains why a two-agent design was rejected, and answers a reviewer with a technical reason. |
+
+**Flags**
+- **Embedded instructions:** None found.
+- **Finding labels:** E4-F2 (step limit) and E4-F6 (unhandled lookup failure) are tagged R3. The role's R3 mentions handling failures, but the rubric's R3 levels measure only evaluation evidence. I followed the rubric, counting E4-F2 under R2 and giving neither finding any R3 credit.
+- **Setup detail to confirm:** E4-A7 says to fill in the model key after copying `.env.example`, but E4-A4 mentions only the two booking API names in that file. It is unclear whether the model key is listed.
+
+**Strengths**
+1. The model cannot complete a booking without approval, and its loop is capped (E4-A2, E4-F1, E4-F2).
+2. The booking client keeps the key out of the code, sets a timeout, limits attempts and logs failures (E4-A4, E4-F3).
+3. Design choices are explained clearly, including a rejected alternative and a reply to a reviewer (E4-A7, E4-A15).
+
+**Gaps**
+1. **Booking failure paths:** retries or a repeated approval could create duplicate bookings, and an unreachable booking API produces an error in the chat (E4-F4, E4-F5, E4-F6, E4-A14).
+2. **Evaluation results:** no pass count, failure grouping or before-and-after comparison is visible for the 24 requests (E4-A3).
+3. **Delivery pipeline:** no CI workflow or hosted release is visible (E4-A1, E4-A5).
+
+**Interview questions**
+1. A booking succeeds, but the reply is lost and the client retries. What happens now, and how would you prevent a second booking, including from a double-click on "Approve"? (Gap 1; E4-F4, E4-F5)
+2. Have you run the 24 requests? If so, what passed, what failed, and what did you change as a result? (Gap 2; E4-A3)
+3. How would you take this from a local container to a hosted service that a client team relies on, including CI, release and monitoring? (Gap 3; E4-A5, E4-A6)
+
+**Synthetic data. Not a hiring tool.**

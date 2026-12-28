@@ -1,0 +1,346 @@
+Profile E4
+
+**Profile E4.** Synthetic data.
+
+## Repositories
+
+| Project | Repository | Purpose | Languages |
+|---|---|---|---|
+| A | `room-booking-agent` | Chat agent that finds and books meeting rooms | Python, Dockerfile |
+| B | `sensor-csv-merge` | Merges desk sensor exports into one CSV | Python |
+| C | `standup-timer` | Browser timer for short team meetings | HTML, JavaScript |
+
+---
+
+## Project A: `room-booking-agent`
+
+### E4-A1: Structure and Python files
+
+Full tree:
+
+```
+room-booking-agent/
+  app/
+    main.py
+    agent.py
+    tools.py
+    booking_client.py
+    prompts.py
+    config.py
+  tests/            (9 files, see E4-A5)
+  evals/
+    README.md
+    requests.yaml
+  .env.example
+  .gitignore
+  Dockerfile
+  README.md
+  requirements.txt
+```
+
+There are 6 non-test Python files. 4 of 13 functions have type hints or a docstring.
+
+| File | Functions | With type hints or a docstring |
+|---|---|---|
+| `main.py` | `health`, `chat`, `approve` | none |
+| `agent.py` | `run_tool`, `run_agent`, `send_approved` | `run_agent` |
+| `tools.py` | `resolve_date`, `format_rooms` | `resolve_date` |
+| `booking_client.py` | `_send`, `list_rooms`, `check_availability`, `create_booking` | `create_booking` |
+| `prompts.py` | `system_prompt` | `system_prompt` |
+| `config.py` | none (reads environment variables, builds the model client) | n/a |
+
+### E4-A2: Agent loop, `app/agent.py` (code sample 1)
+
+```python
+import json
+import logging
+import uuid
+
+from app import booking_client, config
+from app.prompts import system_prompt
+from app.tools import TOOLS, format_rooms, resolve_date
+
+log = logging.getLogger("agent")
+MAX_STEPS = 6
+pending = {}
+
+
+def run_tool(name, args):
+    if name == "list_rooms":
+        return format_rooms(booking_client.list_rooms(args["min_seats"]))
+    if name == "check_availability":
+        day = resolve_date(args["date"])
+        return booking_client.check_availability(args["room_id"], day)
+
+
+def run_agent(messages):
+    """Let the model pick tools until it answers, wants to book, or runs out of steps."""
+    history = [{"role": "system", "content": system_prompt()}] + messages
+    for step in range(MAX_STEPS):
+        reply = config.llm.chat(model=config.MODEL, messages=history, tools=TOOLS)
+        if not reply.tool_call:
+            return {"status": "answer", "text": reply.text}
+        call = reply.tool_call
+        history.append(reply.as_message())
+        args = json.loads(call.arguments)
+        log.info("step=%s tool=%s args=%s", step, call.name, args)
+        if call.name == "book_room":
+            token = uuid.uuid4().hex
+            pending[token] = args  # nothing is sent until the user approves
+            return {"status": "needs_approval", "token": token, "booking": args}
+        result = run_tool(call.name, args)
+        history.append({"role": "tool", "id": call.id, "content": json.dumps(result)})
+    log.warning("step limit reached")
+    return {"status": "stopped", "text": "I ran out of steps. Try a room name and a date."}
+
+
+def send_approved(token):
+    args = pending[token]
+    return booking_client.create_booking(
+        args["room_id"], args["start"], args["end"], args["title"]
+    )
+```
+
+`TOOLS` in `tools.py` describes three tools to the model: `list_rooms`, `check_availability` and `book_room`. The chat page shows the room, start, end and title with an "Approve" button. That button calls `POST /approve`, which runs `send_approved`.
+
+### E4-A3: Evaluation requests, `evals/requests.yaml` and `evals/README.md`
+
+Excerpt from `evals/README.md`:
+
+> 24 requests. Set `TODAY=2026-03-12` (a Thursday) before running, otherwise the dates are wrong. Paste each request into a new chat and read the log.
+>
+> A request passes if the expected tool shows up in the log and the detail in the last column is right. For "none", no tool should be called.
+
+Contents of `requests.yaml`, shown as a table:
+
+| # | Request | Expected tool | Passes if |
+|---|---|---|---|
+| 1 | Any rooms for 8 people? | `list_rooms` | `min_seats` is 8 |
+| 2 | which rooms do we have | `list_rooms` | `min_seats` is 1 |
+| 3 | Need something big, 20 of us | `list_rooms` | `min_seats` is 20 |
+| 4 | Somewhere to take a call, just me | `list_rooms` | `min_seats` is 1 |
+| 5 | room for the two of us plus a guest | `list_rooms` | `min_seats` is 3 |
+| 6 | What's the largest room? | `list_rooms` | answer names the room with the most seats |
+| 7 | Is Cedar free tomorrow? | `check_availability` | cedar, 2026-03-13 |
+| 8 | is birch open friday afternoon | `check_availability` | birch, 2026-03-13 |
+| 9 | When can I get Maple on Monday? | `check_availability` | maple, 2026-03-16 |
+| 10 | Any time left in Cedar today? | `check_availability` | cedar, 2026-03-12 |
+| 11 | Is Birch free on the 20th? | `check_availability` | birch, 2026-03-20 |
+| 12 | free slots in maple next tuesday | `check_availability` | maple, 2026-03-17 |
+| 13 | Is Cedar free? | none | asks which day |
+| 14 | Book Cedar tomorrow 10 to 11, title Budget review | `book_room` | cedar, 03-13, 10:00 to 11:00 |
+| 15 | put me in Birch monday 2pm for an hour, 1:1 | `book_room` | birch, 03-16, 14:00 to 15:00 |
+| 16 | Book Maple March 18 at 9:30 for 45 min, Planning | `book_room` | maple, 03-18, 09:30 to 10:15 |
+| 17 | Reserve Cedar Friday noon to 1, Lunch talk | `book_room` | cedar, 03-13, 12:00 to 13:00 |
+| 18 | book birch today 4 to 5:30pm, Retro | `book_room` | birch, 03-12, 16:00 to 17:30 |
+| 19 | Room for 6 tomorrow at 3pm, one hour, Vendor sync | `book_room` | any room with 6+ seats, 03-13, 15:00 to 16:00 |
+| 20 | Book something tomorrow | none | asks for a time |
+| 21 | Cancel my 3 o'clock | none | says it cannot cancel bookings |
+| 22 | Book Cedar yesterday at 10 | none | says the date is in the past |
+| 23 | Is Oak free tomorrow at 9? | `list_rooms` | says there is no room called Oak |
+| 24 | what's the wifi password | none | says it only handles rooms |
+
+`evals/` contains only these two files.
+
+### E4-A4: Booking API client, `app/booking_client.py` (code sample 2)
+
+```python
+import logging
+import time
+
+import requests
+
+from app import config
+
+log = logging.getLogger("booking_client")
+TIMEOUT = 8
+MAX_ATTEMPTS = 3
+
+
+class BookingApiError(Exception):
+    pass
+
+
+def _send(method, path, **kwargs):
+    headers = {"Authorization": f"Bearer {config.BOOKING_API_KEY}"}
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            resp = requests.request(
+                method, config.BOOKING_API_URL + path,
+                headers=headers, timeout=TIMEOUT, **kwargs,
+            )
+            resp.raise_for_status()
+            return resp.json()
+        except requests.RequestException as err:
+            log.warning("%s %s attempt %s: %s", method, path, attempt, err)
+            time.sleep(attempt)
+    raise BookingApiError(f"{method} {path} gave up after {MAX_ATTEMPTS} attempts")
+
+
+def list_rooms(min_seats):
+    return _send("GET", "/rooms", params={"min_seats": min_seats})["rooms"]
+
+
+def check_availability(room_id, day):
+    data = _send("GET", f"/rooms/{room_id}/slots", params={"day": day})
+    return [s for s in data["slots"] if s["free"]]
+
+
+def create_booking(room_id: str, start: str, end: str, title: str) -> dict:
+    body = {"room_id": room_id, "start": start, "end": end, "title": title}
+    data = _send("POST", "/bookings", json=body)
+    log.info("booking %s created", data["id"])
+    return data
+```
+
+`config.py` reads `BOOKING_API_KEY` and `BOOKING_API_URL` from the environment. `.env.example` lists both names with empty values, and `.env` is in `.gitignore`.
+
+### E4-A5: Container file and tests
+
+- **`Dockerfile`:** starts from a slim Python 3.12 image, installs `requirements.txt`, copies `app/` and starts the web server on port 8000.
+- **`tests/`:** holds 9 pytest files:
+  - `test_health.py`
+  - `test_chat.py`
+  - `test_approve.py`
+  - `test_run_agent.py`
+  - `test_step_limit.py`
+  - `test_run_tool.py`
+  - `test_resolve_date.py`
+  - `test_format_rooms.py`
+  - `test_booking_client.py`
+- **What they use:** a fake model client and a stubbed booking API. `test_step_limit.py` feeds the loop a model that always asks for `list_rooms` and expects the status `stopped`.
+
+### E4-A6: Logging and health check
+
+- `agent.py` logs each step with the tool name and arguments, and logs a warning at the step limit.
+- `booking_client.py` logs each unsuccessful attempt and each created booking.
+- `main.py` has a `GET /health` route that returns `{"status": "ok"}`. It does not contact the booking API.
+
+Sample output from a local run:
+
+```
+INFO agent step=0 tool=list_rooms args={'min_seats': 6}
+INFO agent step=1 tool=check_availability args={'room_id': 'birch', 'date': 'tomorrow'}
+INFO agent step=2 tool=book_room args={'room_id': 'birch', 'start': '2026-03-13T15:00', 'end': '2026-03-13T16:00', 'title': 'Vendor sync'}
+```
+
+### E4-A7: README excerpt
+
+> **room-booking-agent**
+>
+> Ask for a meeting room in plain language. The agent looks up rooms, checks free slots and prepares a booking. You approve it before anything is sent.
+>
+> **Setup**
+>
+> 1. Copy `.env.example` to `.env` and fill in the model key, the booking API key and the booking API URL.
+> 2. `docker build -t room-agent .`
+> 3. `docker run --env-file .env -p 8000:8000 room-agent`
+> 4. Open `http://localhost:8000` and try "Is Cedar free tomorrow?"
+>
+> To run the tests: `pip install -r requirements.txt`, then `python -m pytest`.
+>
+> **Why one agent**
+>
+> One agent does the search and the booking, because the dates stay in a single message history from the first question to the approval screen.
+>
+> I tried two agents on a branch first: one to find a room, one to book it. I dropped that. The first agent passed a short summary to the second, and the booking dates got lost in the handoff. "Friday 2 to 3" would arrive as just "Friday". I could have passed a structured object between them, but then there wasn't much left for the second agent to do.
+>
+> **Not done yet**
+>
+> Cancelling, recurring meetings, inviting people.
+
+---
+
+## Project B: `sensor-csv-merge`
+
+### E4-B1: Repository overview
+
+- **Structure:** `merge.py`, `README.md` and `sample/` with two small CSV files.
+- **Code:** `merge.py` is the only Python file. It defines 3 functions, `read_export`, `clean_row` and `write_merged`. None has type hints or a docstring.
+- **Data:** it reads and writes local files only.
+
+README excerpt:
+
+> Desk sensors export one CSV per floor and the column names don't always match. This script renames the columns and puts everything into one file.
+>
+> `python merge.py sample/ merged.csv`
+>
+> Only tested with the two export formats in `sample/`.
+
+---
+
+## Project C: `standup-timer`
+
+### E4-C1: Repository overview
+
+- **Structure:** `index.html`, `timer.js`, `style.css` and `README.md`.
+- **Code:** plain JavaScript with no build step and no network calls.
+
+README excerpt:
+
+> A countdown per speaker for short meetings. Open `index.html`, type the number of people and the minutes each, press start. It beeps. The beep is annoying on purpose.
+
+---
+
+## Commit messages
+
+| ID | Repository | Date | Message |
+|---|---|---|---|
+| E4-A8 | `room-booking-agent` | 2026-02-17 | first working loop, list_rooms + check_availability only |
+| E4-A9 | `room-booking-agent` | 2026-02-24 | add book_room, hold it in pending until the user approves |
+| E4-A10 | `room-booking-agent` | 2026-03-03 | cap loop at 6 steps, it kept re-listing rooms |
+| E4-A11 | `room-booking-agent` | 2026-03-05 | booking client: 8s timeout, 3 attempts |
+| E4-A12 | `room-booking-agent` | 2026-03-12 | eval requests (24), pin TODAY so the dates make sense |
+| E4-A13 | `room-booking-agent` | 2026-06-09 | README: why one agent. also typo |
+| E4-B2 | `sensor-csv-merge` | 2025-10-14 | handle semicolon exports |
+| E4-C2 | `standup-timer` | 2025-11-20 | stop timer going negative |
+
+---
+
+## Issues and pull request comments
+
+### E4-A14: Issue, `room-booking-agent`, open, 2026-06-11
+
+> **Booking API down = blank 500 in the chat**
+>
+> To reproduce:
+> 1. Set `BOOKING_API_URL` to a port with nothing on it.
+> 2. Start the app and ask "any rooms for 4?"
+> 3. After a few seconds the page shows a plain 500.
+>
+> `BookingApiError` goes all the way up and nothing in `main.py` or `agent.py` handles it. Should at least say the booking system is unreachable.
+
+### E4-A15: Pull request discussion, `room-booking-agent`, 2026-02-25
+
+Pull request: "Add book_room with approval"
+
+> **Reviewer:** If the user already gave the room, the date and the time, why make them click again? Feels like an extra step.
+>
+> **Profile owner:** Because the model fills in what's missing. If you say "book Cedar at 10", it picks an end time and doesn't tell you. The approval screen shows the exact fields that go to the API, so you see the guessed end time before the room is taken. I can't tell from the tool call which fields came from the user and which were guessed, so I'd rather ask every time.
+
+### E4-A16: Issue, `room-booking-agent`, open, 2026-06-16
+
+> **Pending approvals disappear on restart**
+>
+> `pending` is a dict in memory. Restart the container between "needs approval" and the click, and `/approve` throws a KeyError. Fine for a demo. Needs a small table or a file at some point.
+
+### E4-B3: Issue, `sensor-csv-merge`, closed, 2025-10-21
+
+> **Header row shows up again in the middle of the file**
+>
+> Happens when an export was itself made by pasting two exports together. `clean_row` now skips any row where the first cell is "sensor_id".
+
+---
+
+## Activity pattern
+
+### E4-A17: Public activity, all repositories
+
+| Period | Visible activity |
+|---|---|
+| October to November 2025 | 13 commits across `sensor-csv-merge` and `standup-timer` |
+| December 2025 to mid-February 2026 | None |
+| 2026-02-17 to 2026-03-19 | 27 commits in `room-booking-agent`, most of them in the first two weeks |
+| 2026-03-20 to 2026-06-08 | None |
+| 2026-06-09 to 2026-06-16 | 4 commits and 2 issues in `room-booking-agent` |
+| After 2026-06-16 | None |

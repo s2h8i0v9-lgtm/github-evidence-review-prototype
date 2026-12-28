@@ -1,0 +1,35 @@
+**Profile ID:** E4
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | **2** | E4-A1, E4-A2, E4-A4 | Project A splits its code across six non-test Python files, but type hints or docstrings on at least half of the functions are not visible, since only 4 of 13 have them. |
+| R2 LLM applications | **4** | E4-A2, E4-F1, E4-F2 | The model calls tools in an agent loop with two types of control, a six-step limit and human approval before a booking is sent. |
+| R3 Evaluation | **2** | E4-A3 | There are 24 test requests with stated pass rules, but a numeric result for the set is not visible. |
+| R4 Integration | **3** | E4-A4, E4-F3, E4-F4, E4-F5 | The booking API connection exposes no secret, catches errors, checks response status, and has a timeout and limited retries, but a check of required fields or protection against duplicate writes is not visible. |
+| R5 Deployment | **1** | E4-A1, E4-A5 | Project A has automated tests and a Dockerfile, but a CI workflow that runs tests or builds the software is not visible. |
+| R6 Technical communication | **4** | E4-A7, E4-A15 | The README explains the project, gives setup steps and gives the reason for rejecting a two-agent design, and the profile owner answers a reviewer's question with a technical reason. |
+
+**Flags**
+- **Chat page not in the file tree:** E4-A2 describes a chat page with an "Approve" button, but the "full tree" in E4-A1 shows no HTML or JavaScript file. The page may be built inside a Python file that isn't shown.
+- **Finding labels:** E4-F2 and E4-F6 are labelled R3, but the R3 levels count only test cases, results and failure-driven changes. E4-F2 supports the step limit under R2, and neither finding changed the R3 level.
+- **Embedded instructions:** none found.
+
+**Strengths**
+1. A booking the model proposes waits for user approval, and the loop has a step limit (E4-A2, E4-F1, E4-F2).
+2. Design decisions are explained clearly, including a rejected alternative (E4-A7, E4-A15).
+3. The test requests cover ordinary bookings as well as missing details, past dates and unsupported requests (E4-A3).
+
+**Gaps**
+1. **Duplicate bookings are possible:** failed booking requests are retried with nothing marking them as repeats, and a used approval is not removed (E4-A4, E4-F4, E4-F5).
+2. **No evaluation results:** no pass count or list of failed cases is visible (E4-A3).
+3. **No CI workflow or hosted release:** neither is visible (E4-A1, E4-A5).
+
+**Interview questions**
+1. If the booking system creates a booking but the reply is lost, what happens next, and how would you stop a second booking, including from a double click on "Approve"? (E4-F4, E4-F5)
+2. Have you run the 24 requests, and if so, how many passed, why did any fail, and what did you change? (E4-A3)
+3. What would you add to take this from a local Docker run to a hosted service, and how would you know the booking system was unreachable? (E4-A5, E4-A6, E4-A14, E4-F6)
+
+**Choices made:** For R1, I used the 13-function count in E4-A1; the code samples alone also show fewer than half with type hints or docstrings. Project A set the level for R1 to R5.
+
+Synthetic data. Not a hiring tool.

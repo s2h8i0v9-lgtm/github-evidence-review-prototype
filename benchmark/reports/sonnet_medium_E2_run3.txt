@@ -1,0 +1,34 @@
+**Profile ID:** E2
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 4 | E2-A1, E2-A2, E2-A3 | Project A splits its code across seven non-test files, has type hints or docstrings on 14 of 18 functions, configures ruff, and has a commit that restructures existing code and states why. |
+| R2 LLM applications | 4 | E2-A4, E2-A10, E2-F1, E2-F2 | Retrieved clauses feed a prompt sent to a model, with two types of control shown: a defined path when retrieval returns nothing and source passages returned with answers. |
+| R3 Evaluation | 3 | E2-A5 | A set of 40 cases with expected clauses and a pass rule has a numeric result (34 of 40), but failed cases grouped by cause and a change linked to them are not visible. |
+| R4 Integration | 3 | E2-B1, E2-B4, E2-F3, E2-F4 | Project B reads its API key from the environment, handles request errors and sets a timeout with limited retries, but checking received data before use or protecting writes against duplicates is not visible. |
+| R5 Deployment | 4 | E2-A4, E2-A6, E2-A7, E2-A10 | Project A has tests, a container file, a CI workflow that runs tests, a logged release to a hosted environment, log statements and a health check. |
+| R6 Technical communication | 4 | E2-A8, E2-A9 | The README says what the project does, gives setup steps, explains decisions and a rejected alternative, and a review reply answers a question with a technical reason. |
+
+**Flags:** None
+
+**Strengths**
+1. **Delivery from test to running service:** deployment depends on the test job passing, and the release waits for a health check that reflects whether the index has loaded (E2-A6, E2-A7, E2-A15).
+2. **Handling of empty searches:** the program returns "no matching clause" without calling the model, and a test checks this (E2-A4, E2-A10, E2-F2).
+3. **Explaining decisions:** the reasons for combined search, chunking by clause and returning early are stated clearly (E2-A8, E2-A9).
+
+**Gaps**
+1. **Failure analysis:** no analysis of the six failed cases is visible, and the pass rule checks only the cited clause number, not whether the answer is right (E2-A5).
+2. **Model output check:** the answer is returned without checking that its clause reference matches a retrieved clause (E2-A4, E2-F5).
+3. **Incoming data check:** a customer record missing an expected section or field would stop the import partway (E2-B1, E2-F6).
+
+**Interview questions**
+1. What caused the six failed evaluation cases, what would you change first, and how would you catch an answer that cites the right clause but states it wrongly? (Gap 1; E2-A5)
+2. What should the user see if the model cites a clause that was not retrieved, or cites none? (Gap 2; E2-F5)
+3. If one customer record has no billing section, should the export stop, skip it or mark it, and how would the report's reader find out? (Gap 3; E2-F6)
+
+**Choices I made**
+- I treated the code review findings as citable evidence, not an answer key, because they give no levels.
+- For R1, I used the function counts described in E2-A1, since the profile shows only some of the code.
+
+Synthetic data. Not a hiring tool.

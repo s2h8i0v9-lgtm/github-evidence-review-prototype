@@ -1,0 +1,222 @@
+Write the job seeker view for 5 synthetic profiles. The reader is an AI engineer who wants to know how a GitHub profile was judged and what to improve.
+
+<final_totals>
+| Rank | Profile | Average total | Spread | Tier | Weight assessed | Avg R1 | Avg R2 | Avg R3 | Avg R4 | Avg R5 | Avg R6 | Tie |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | E2 | 92.5 | 0 | Strong | 100 | 4 | 4 | 3 | 3 | 4 | 4 | No |
+| 2 | E5 | 82.5 | 0 | Strong | 100 | 3 | 3 | 4 | 4 | 3 | 3 | No |
+| 3 | E4 | 66.25 | 0 | Moderate | 100 | 2 | 4 | 2 | 3 | 1 | 4 | No |
+| 4 | E1 | 60 | 0 | Moderate | 100 | 3 | 2 | 3 | 0 | 4 | 2 | No |
+| 5 | E3 | 33.75 | 0 | Limited | 100 | 1 | 1 | 1 | 2 | 2 | 1 | No |
+Average total = average of 3 runs. Spread = highest run minus lowest run. Totals are out of 100. Levels are 0 to 4. Tiers: Strong is 75 or more, Moderate is 50 to under 75, Limited is under 50.
+</final_totals>
+
+<reports>
+<report profile="E2">
+**Profile ID:** E2
+
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 4 | E2-A1, E2-A2, E2-A3 | clausewren-search splits its code across seven non-test files with type hints or docstrings on 14 of 18 functions, configures ruff, and has a commit that restructures code and states why. |
+| R2 LLM applications | 4 | E2-A4, E2-A10, E2-F1, E2-F2 | Retrieved clauses feed a model prompt, with two types of control shown: a defined path when retrieval returns nothing and source passages returned with answers. |
+| R3 Evaluation | 3 | E2-A5 | A 40-case test set with expected clauses and a pass rule has a numeric result (34 of 40), but failed cases listed or grouped by cause, and a change linked to them, are not visible. |
+| R4 Integration | 3 | E2-B1, E2-B4, E2-F3, E2-F4 | custledger-pull reads its key from the environment, checks response status, catches request errors and uses a timeout with limited retries, but a required-field or type check and duplicate-write protection are not visible. |
+| R5 Deployment | 4 | E2-A6, E2-A7, E2-A10, E2-A13 | clausewren-search has CI that runs tests, a deploy step and log showing a hosted release, log statements in the code and a health check. |
+| R6 Technical communication | 4 | E2-A8, E2-A9 | The README explains the project, gives setup steps and decisions with reasons, including a rejected alternative, and a review reply answers a question with a technical reason. |
+
+**Flags:** None
+
+**Strengths**
+1. **Empty retrieval is handled deliberately:** the model is not called, a test covers this, and the reason is explained (E2-A4, E2-A9, E2-A10, E2-F2).
+2. **A visible path from change to running service:** linting and tests in CI, a hosted release, and a health check that the deploy script waits for (E2-A6, E2-A13, E2-A15).
+3. **Decisions are explained with trade-offs:** hybrid search and splitting on clause headings are both tied to concrete contract problems (E2-A8, E2-A11).
+
+**Gaps**
+1. **Cited clauses are not checked:** nothing confirms that the number in the answer matches a retrieved clause (E2-A4, E2-F5).
+2. **Evaluation failures are not analyzed:** the six failed cases are not listed or grouped, and the pass rule checks the cited clause number, not whether the answer itself is correct (E2-A5).
+3. **Customer records are not validated:** a record missing an expected field would stop the import partway (E2-B1, E2-F6).
+
+**Interview questions**
+1. What caused the six failed cases, what would you change first, and was the 34 of 40 result produced with the current version of the system? (Gap 2; E2-A5)
+2. If the model cites a clause that was not retrieved, or gives no number, what should the user see, and how would you implement that? (Gap 1; E2-F5)
+3. If one customer record has no billing section, should the export skip it, fill a blank or stop, and how would the person running the report find out? (Gap 3; E2-F6)
+
+**Choice made:** I used the code review findings as citable evidence. They assign no levels, so I did not treat them as an answer key.
+
+Synthetic data. Not a hiring tool.
+</report>
+
+<report profile="E5">
+**Synthetic data. Not a hiring tool.**
+
+**Profile ID:** E5
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 3 | E5-B1, E5-B3, E5-B2 | `supplier-invoice-sync` splits code across five non-test files, has type hints or docstrings on 12 of 15 functions and configures ruff, but a commit or pull request that restructures existing code and states why is not visible. |
+| R2 LLM applications | 3 | E5-A1, E5-A2, E5-F4 | The model calls tools in an agent loop with one type of control, a schema check on tool arguments, while a second type is not visible. |
+| R3 Evaluation | 4 | E5-A3, E5-A4, E5-A5 | A 60-case set with expected answers and a pass rule has numeric results (45, then 52 passed), failures grouped by cause and a prompt change linked to the date errors. |
+| R4 Integration | 4 | E5-B3, E5-B4, E5-F1, E5-F2, E5-F3 | The portal and accounting connections show no secret, check response status, set a timeout and limited retries, check required fields on received data and protect writes against duplicates. |
+| R5 Deployment | 3 | E5-B5, E5-B6, E5-B8, E5-B9 | CI runs tests and releases to a hosted job, and the code has log statements, but a health check, metric, alert or dashboard is not visible. |
+| R6 Technical communication | 3 | E5-A7, E5-B7, E5-B14 | The text says what the projects do, gives setup steps and explains decisions with reasons, but a rejected alternative or a reply to another person is not visible. |
+
+**Flags**
+- **Requirement labels:** E5-F5 (no tool-call limit) and E5-F6 (no failure handling) are labelled R3, but they match R2 controls (a) and (c), so I considered them under R2 and they do not lower R3.
+- **Scope of a strength:** E5-F4 is accurate that arguments are checked, but a failed check is not caught and ends the run (E5-A2, E5-F6), so I counted it as a schema check only, not as a failure path.
+- **Embedded instructions or contradictions:** none found.
+
+**Strengths**
+1. Evaluation goes from a defined test set to failure analysis, a change and a rerun (E5-A3, E5-A4, E5-A5).
+2. The integration handles timeouts, retries, incomplete rows and repeated writes (E5-B3, E5-B4, E5-B14).
+3. Tests and a lint check must pass before the automated production deploy (E5-B2, E5-B5, E5-B8).
+
+**Gaps**
+1. The agent loop has no step, time or cost limit and no defined path for a failed tool call (E5-A1, E5-F5, E5-F6).
+2. Monitoring beyond logs, such as a health check or alert: no evidence.
+3. A rejected alternative or a technical reply to another person: no evidence.
+
+**Interview questions**
+1. What happens in `answer()` if the model keeps requesting tools or sends arguments that fail the schema, and what would you change? (E5-A1, E5-A2, E5-F5, E5-F6)
+2. If the scheduled sync failed or stopped running overnight, how would someone find out? (E5-B5, E5-B6)
+3. The rerun result appears in a commit message: how would you confirm it, and check that the date rule also works on questions outside the 60-case set? (E5-A3, E5-A5)
+
+**Choices I made**
+- **R1:** E5-B14 adds a validation step, so I did not count it as restructuring existing code.
+- **R6:** The French README (E5-B7) is scored on the same content as English text.
+- **Activity:** The gap in E5-P1 had no effect on any level.
+
+**Synthetic data. Not a hiring tool.**
+</report>
+
+<report profile="E4">
+**Profile ID:** E4
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | **2** | E4-A1, E4-A2, E4-A4 | Project A splits its code across six non-test Python files, but type hints or docstrings on at least half of the functions are not visible, since only 4 of 13 have them. |
+| R2 LLM applications | **4** | E4-A2, E4-F1, E4-F2 | The model calls tools in an agent loop with two types of control, a six-step limit and human approval before a booking is sent. |
+| R3 Evaluation | **2** | E4-A3 | There are 24 test requests with stated pass rules, but a numeric result for the set is not visible. |
+| R4 Integration | **3** | E4-A4, E4-F3, E4-F4, E4-F5 | The booking API connection exposes no secret, catches errors, checks response status, and has a timeout and limited retries, but a check of required fields or protection against duplicate writes is not visible. |
+| R5 Deployment | **1** | E4-A1, E4-A5 | Project A has automated tests and a Dockerfile, but a CI workflow that runs tests or builds the software is not visible. |
+| R6 Technical communication | **4** | E4-A7, E4-A15 | The README explains the project, gives setup steps and gives the reason for rejecting a two-agent design, and the profile owner answers a reviewer's question with a technical reason. |
+
+**Flags**
+- **Chat page not in the file tree:** E4-A2 describes a chat page with an "Approve" button, but the "full tree" in E4-A1 shows no HTML or JavaScript file. The page may be built inside a Python file that isn't shown.
+- **Finding labels:** E4-F2 and E4-F6 are labelled R3, but the R3 levels count only test cases, results and failure-driven changes. E4-F2 supports the step limit under R2, and neither finding changed the R3 level.
+- **Embedded instructions:** none found.
+
+**Strengths**
+1. A booking the model proposes waits for user approval, and the loop has a step limit (E4-A2, E4-F1, E4-F2).
+2. Design decisions are explained clearly, including a rejected alternative (E4-A7, E4-A15).
+3. The test requests cover ordinary bookings as well as missing details, past dates and unsupported requests (E4-A3).
+
+**Gaps**
+1. **Duplicate bookings are possible:** failed booking requests are retried with nothing marking them as repeats, and a used approval is not removed (E4-A4, E4-F4, E4-F5).
+2. **No evaluation results:** no pass count or list of failed cases is visible (E4-A3).
+3. **No CI workflow or hosted release:** neither is visible (E4-A1, E4-A5).
+
+**Interview questions**
+1. If the booking system creates a booking but the reply is lost, what happens next, and how would you stop a second booking, including from a double click on "Approve"? (E4-F4, E4-F5)
+2. Have you run the 24 requests, and if so, how many passed, why did any fail, and what did you change? (E4-A3)
+3. What would you add to take this from a local Docker run to a hosted service, and how would you know the booking system was unreachable? (E4-A5, E4-A6, E4-A14, E4-F6)
+
+**Choices made:** For R1, I used the 13-function count in E4-A1; the code samples alone also show fewer than half with type hints or docstrings. Project A set the level for R1 to R5.
+
+Synthetic data. Not a hiring tool.
+</report>
+
+<report profile="E1">
+**Profile ID:** E1
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification (one sentence) |
+|---|---|---|---|
+| R1 Python engineering | 3 | E1-A1, E1-A2, E1-A10 | `torquepage-qa` splits its code across five non-test files, has type hints or docstrings on 11 of 16 functions and configures a formatter, but a restructuring commit or pull request that states why is not visible (E1-A10 gives no reason). |
+| R2 LLM applications | 2 | E1-A3, E1-F5 | Retrieved manual passages are put into a prompt and sent to a model, but none of the five listed controls is visible. |
+| R3 Evaluation | 3 | E1-A4 | A set of 30 cases with expected answers and a pass rule has a numeric result (18 of 30, 60%), but failed cases listed by cause and a change linked to them are not visible. |
+| R4 Integration | 0 | E1-A5, E1-F1 | `torquepage-qa` connects to a PostgreSQL database with the password written in the code (E1-A5), which sets that project to level 0, and no other repository shows a connection to an outside system. |
+| R5 Deployment | 4 | E1-A6, E1-A7, E1-A3 | CI runs tests, releases to a hosted environment are shown, and the running service has both log statements and a response-time metric. |
+| R6 Technical communication | 2 | E1-A8, E1-A14 | The project text says what the tool does and gives setup and reproduction steps, but a technical decision with its reason is not visible. |
+
+**Flags:** None. I found no embedded instructions, unrelated text, or contradictions between claims and evidence.
+
+**Strengths**
+1. A path from tests to a hosted release, with logging and a response-time metric (E1-A6, E1-A7).
+2. Output quality is measured with a stated pass rule, and the result is recorded even though it is 60% (E1-A4, E1-A16).
+3. Clear written steps for setting up the tool and reproducing a problem, plus a list of what does not work yet (E1-A8, E1-A14, E1-B5).
+
+**Gaps**
+1. The database password is exposed in the code; it should be changed and moved out of the repository (E1-A5, E1-F1).
+2. Failures are not handled: the model call has no timeout or status check, and the model is still asked when no passage is found (E1-A3, E1-F2, E1-F3). A log line showing 0 retrieved passages, followed by an answer time, suggests this has happened on the hosted service (E1-A7).
+3. No analysis of the 12 failed cases or change based on them is visible (E1-A4).
+
+**Interview questions**
+1. *(Gap 1)* How would you replace the database password in the running service, and how would you supply credentials from then on?
+2. *(Gap 2)* What should a maintenance worker see when no manual passage matches, or when the model service stalls or returns an error?
+3. *(Gap 3)* What caused the 12 failed cases, how would you find out, and what would you change first?
+
+**Choices I made**
+- **Local files in R4:** I did not count reading local CSV or PDF files as connecting to an outside system. If your team does count it, `csv-scrubdown` would need scoring for R4, which could raise the level. The exposed password would still be reported.
+- **Passage limit in R2:** I did not treat `k=4` or the 0.15 score cutoff as a step, time or cost limit, or as a path for empty retrieval.
+- **Finding E1-F3:** It is labelled R3, but the rubric places the handling of empty retrieval under R2, so I considered it there. The role description includes "handles failures" in R3, while the R3 levels only partly cover it, so you may want to align the two.
+
+Synthetic data. Not a hiring tool.
+</report>
+
+<report profile="E3">
+**Profile ID:** E3
+**Status:** Scored
+
+| Requirement | Level or IE | Item IDs | Justification |
+|---|---|---|---|
+| R1 Python engineering | **1** | E3-A1, E3-B1, E3-C1 | Each project defines functions, but each keeps its Python in one file, so a split across two or more non-test files is not visible. |
+| R2 LLM applications | **1** | E3-A1, E3-F1 | `avis-condenses` sends a prompt to a model, but retrieval, a callable tool or an agent loop is not visible. |
+| R3 Evaluation | **1** | E3-A2 | Three notices are shown with their outputs, which is fewer than 10 cases, with no expected answer or pass rule visible. |
+| R4 Integration | **2** | E3-B1, E3-F4, E3-F5 | `heures-biblio` connects to a library API with no secret shown and catches connection errors, but a timeout or limited retry is not visible. |
+| R5 Deployment | **2** | E3-B2, E3-B3 | `heures-biblio` has a container file and a CI workflow that builds the image, but a release to a hosted environment is not visible. |
+| R6 Technical communication | **1** | E3-A3, E3-B4, E3-C2 | The READMEs say what each project does, but setup steps, a usage example or reproduction steps are not visible (E3-B4 says a branch name can be given, without showing how). |
+
+**Flags**
+- **Missing information in outputs (E3-A1, E3-A2, E3-A3):** The prompt asks for any dates and the README says summaries give them, but output 2 leaves out the May 28 deadline for written comments. Output 1 also drops the closure's start and end times.
+- **Length rule (E3-A1, E3-A2, E3-A8):** Output 2 has two sentences, while the prompt asks for 3 to 5. The samples (E3-A6) may predate the prompt change (E3-A7).
+- **Review findings (E3-F3, E3-F4):** Their points about the AI service call are tagged R4, but the rubric does not count a call to the model provider there. Only the library API part of E3-F4 was used for R4.
+- **Embedded instructions:** None found.
+
+**Strengths**
+1. The library project has a container file, and CI builds it, with a passing run on `main` (E3-B2, E3-B3).
+2. The library code is divided into short, clearly named functions (E3-B1, E3-F2).
+3. Known limitations are written down, such as ignored holiday hours and uneven summary length (E3-B11, E3-A8).
+
+**Gaps**
+1. **Evaluation:** No expected answers, pass rules or recorded results are visible (E3-A2).
+2. **LLM application depth:** No retrieval, tool use, agent loop or check on model output is visible (E3-A1, E3-F1).
+3. **Failure handling:** The library request has no timeout or response status check (E3-B1, E3-F4, E3-F5).
+
+**Interview questions**
+1. One sample summary leaves out the deadline for written comments (E3-A2). How would you test for missing dates across many notices, and what would count as a pass?
+2. What happens in `hours.py` if the library service stalls or replies with an error, and what would you change (E3-B1, E3-F4, E3-F5)?
+3. How would someone new to `avis-condenses` set it up and run it, and what would you add to the README to help them (E3-A1, E3-A3)?
+
+Synthetic data. Not a hiring tool.
+</report>
+</reports>
+
+<output_format>
+Part 1. One page per profile, addressed to "you":
+- Your levels: requirement, level, justification, IDs. Copy these exactly from the report.
+- What already works: up to 3 points with IDs.
+- What to improve: up to 3 actions, most useful first. Each names the requirement, what to add or change, and how a reader would see the difference.
+- What this score does not mean: private work is invisible, and a thin profile is not proof of weak skill.
+Part 2. Playbook: the gaps shared by 2 or more profiles, each with one concrete example of better evidence.
+End with "Synthetic data. Not a hiring tool."
+</output_format>
+
+Do not suggest changing or hiding a name, location or language. Do not suggest inflating activity. Do not promise interviews or jobs. Before you give a number, work the calculation out step by step, in your thinking or with a tool, even when the user asks for the number only.
+
+Reply in this chat only. Do not create a file or artifact.
+
+Before you finish, check that every level and justification matches the reports.
